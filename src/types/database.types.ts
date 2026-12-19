@@ -1,0 +1,583 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "public": {
+          Tables: {
+            "ad_purchases": {
+                  Row: {
+                    "ad_id": string,"created_at": string,"expires_at": string | null,"id": string,"is_active": boolean,"owner_id": string,"payment_intent_id": string | null,"payment_verified": boolean,"payment_verified_at": string | null,"payment_verified_idempotency_key": string | null,"plan_id": string,"price_cents_paid": number,"quantity": number,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad_id": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"owner_id": string,"payment_intent_id"?: string | null,"payment_verified"?: boolean,"payment_verified_at"?: string | null,"payment_verified_idempotency_key"?: string | null,"plan_id": string,"price_cents_paid": number,"quantity"?: number,"starts_at"?: string
+                  }
+                  Update: {
+                    "ad_id"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"owner_id"?: string,"payment_intent_id"?: string | null,"payment_verified"?: boolean,"payment_verified_at"?: string | null,"payment_verified_idempotency_key"?: string | null,"plan_id"?: string,"price_cents_paid"?: number,"quantity"?: number,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_purchases_ad_id_fkey"
+      columns: ["ad_id"]
+isOneToOne: false
+      referencedRelation: "advertisements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_purchases_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "pricing_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ad_slots": {
+                  Row: {
+                    "ad_size": Database["public"]['Enums']["ad_size"],"allocated_at": string | null,"created_at": string,"current_ad_id": string | null,"id": string,"is_nationwide": boolean,"placement_type": Database["public"]['Enums']["ad_placement_type"],"region_id": string | null,"rotation_expires_at": string | null,"rotation_strategy": Database["public"]['Enums']["ad_rotation_strategy"],"slot_number": number,"state_id": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad_size": Database["public"]['Enums']["ad_size"],"allocated_at"?: string | null,"created_at"?: string,"current_ad_id"?: string | null,"id"?: string,"is_nationwide"?: boolean,"placement_type": Database["public"]['Enums']["ad_placement_type"],"region_id"?: string | null,"rotation_expires_at"?: string | null,"rotation_strategy": Database["public"]['Enums']["ad_rotation_strategy"],"slot_number": number,"state_id"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "ad_size"?: Database["public"]['Enums']["ad_size"],"allocated_at"?: string | null,"created_at"?: string,"current_ad_id"?: string | null,"id"?: string,"is_nationwide"?: boolean,"placement_type"?: Database["public"]['Enums']["ad_placement_type"],"region_id"?: string | null,"rotation_expires_at"?: string | null,"rotation_strategy"?: Database["public"]['Enums']["ad_rotation_strategy"],"slot_number"?: number,"state_id"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_slots_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regional_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_slots_state_id_fkey"
+      columns: ["state_id"]
+isOneToOne: false
+      referencedRelation: "states"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fk_ad_slots_current_ad"
+      columns: ["current_ad_id"]
+isOneToOne: false
+      referencedRelation: "advertisements"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"advertisements": {
+                  Row: {
+                    "ad_size": Database["public"]['Enums']["ad_size"],"business_id": string | null,"category_id": string | null,"content": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"id": string,"image_url": string | null,"is_nationwide": boolean,"landing_url": string | null,"owner_id": string,"placement_type": Database["public"]['Enums']["ad_placement_type"],"published_at": string | null,"region_id": string | null,"rotation_interval_seconds": number | null,"rotation_strategy": Database["public"]['Enums']["ad_rotation_strategy"],"state_id": number | null,"suspended_at": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad_size": Database["public"]['Enums']["ad_size"],"business_id"?: string | null,"category_id"?: string | null,"content"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"id"?: string,"image_url"?: string | null,"is_nationwide"?: boolean,"landing_url"?: string | null,"owner_id": string,"placement_type": Database["public"]['Enums']["ad_placement_type"],"published_at"?: string | null,"region_id"?: string | null,"rotation_interval_seconds"?: number | null,"rotation_strategy"?: Database["public"]['Enums']["ad_rotation_strategy"],"state_id"?: number | null,"suspended_at"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "ad_size"?: Database["public"]['Enums']["ad_size"],"business_id"?: string | null,"category_id"?: string | null,"content"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"id"?: string,"image_url"?: string | null,"is_nationwide"?: boolean,"landing_url"?: string | null,"owner_id"?: string,"placement_type"?: Database["public"]['Enums']["ad_placement_type"],"published_at"?: string | null,"region_id"?: string | null,"rotation_interval_seconds"?: number | null,"rotation_strategy"?: Database["public"]['Enums']["ad_rotation_strategy"],"state_id"?: number | null,"suspended_at"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "advertisements_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "advertisements_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "advertisements_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regional_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "advertisements_state_id_fkey"
+      columns: ["state_id"]
+isOneToOne: false
+      referencedRelation: "states"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_logs": {
+                  Row: {
+                    "action": string,"actor_user_id": string | null,"admin_user_id": string | null,"created_at": string,"details": Json | null,"id": string,"reason": string | null,"resource_id": string | null,"resource_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_user_id"?: string | null,"admin_user_id"?: string | null,"created_at"?: string,"details"?: Json | null,"id"?: string,"reason"?: string | null,"resource_id"?: string | null,"resource_type": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_user_id"?: string | null,"admin_user_id"?: string | null,"created_at"?: string,"details"?: Json | null,"id"?: string,"reason"?: string | null,"resource_id"?: string | null,"resource_type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"business_categories": {
+                  Row: {
+                    "business_id": string,"category_id": string,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"category_id": string,"id"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"category_id"?: string,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_categories_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_categories_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business_listings": {
+                  Row: {
+                    "business_id": string,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"id": string,"published_at": string | null,"tier": Database["public"]['Enums']["listing_tier"],"updated_at": string,"upgraded_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"id"?: string,"published_at"?: string | null,"tier"?: Database["public"]['Enums']["listing_tier"],"updated_at"?: string,"upgraded_at"?: string | null
+                  }
+                  Update: {
+                    "business_id"?: string,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"id"?: string,"published_at"?: string | null,"tier"?: Database["public"]['Enums']["listing_tier"],"updated_at"?: string,"upgraded_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_listings_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: true
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"businesses": {
+                  Row: {
+                    "city_id": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"description": string | null,"email": string | null,"established_year": number | null,"id": string,"logo_url": string | null,"name": string,"owner_id": string,"phone": string | null,"published_at": string | null,"state_id": number | null,"street_address": string | null,"suspended_at": string | null,"updated_at": string,"website_url": string | null,"zip_code": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city_id"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"description"?: string | null,"email"?: string | null,"established_year"?: number | null,"id"?: string,"logo_url"?: string | null,"name": string,"owner_id": string,"phone"?: string | null,"published_at"?: string | null,"state_id"?: number | null,"street_address"?: string | null,"suspended_at"?: string | null,"updated_at"?: string,"website_url"?: string | null,"zip_code"?: string | null
+                  }
+                  Update: {
+                    "city_id"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"description"?: string | null,"email"?: string | null,"established_year"?: number | null,"id"?: string,"logo_url"?: string | null,"name"?: string,"owner_id"?: string,"phone"?: string | null,"published_at"?: string | null,"state_id"?: number | null,"street_address"?: string | null,"suspended_at"?: string | null,"updated_at"?: string,"website_url"?: string | null,"zip_code"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "businesses_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "businesses_state_id_fkey"
+      columns: ["state_id"]
+isOneToOne: false
+      referencedRelation: "states"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"categories": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"name": string,"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"slug": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"slug"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"cities": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"state_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"state_id": number
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"state_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cities_state_id_fkey"
+      columns: ["state_id"]
+isOneToOne: false
+      referencedRelation: "states"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"customer_notifications": {
+                  Row: {
+                    "created_at": string,"id": string,"is_read": boolean,"message": string,"notification_type": string,"read_at": string | null,"reason": string | null,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_read"?: boolean,"message": string,"notification_type": string,"read_at"?: string | null,"reason"?: string | null,"title": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_read"?: boolean,"message"?: string,"notification_type"?: string,"read_at"?: string | null,"reason"?: string | null,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"events": {
+                  Row: {
+                    "business_id": string | null,"city_id": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"description": string | null,"end_date": string | null,"end_time": string | null,"id": string,"image_url": string | null,"is_nationwide": boolean,"owner_id": string,"published_at": string | null,"region_id": string | null,"start_date": string,"start_time": string | null,"state_id": number | null,"street_address": string | null,"suspended_at": string | null,"title": string,"updated_at": string,"venue_name": string | null,"zip_code": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id"?: string | null,"city_id"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"end_time"?: string | null,"id"?: string,"image_url"?: string | null,"is_nationwide"?: boolean,"owner_id": string,"published_at"?: string | null,"region_id"?: string | null,"start_date": string,"start_time"?: string | null,"state_id"?: number | null,"street_address"?: string | null,"suspended_at"?: string | null,"title": string,"updated_at"?: string,"venue_name"?: string | null,"zip_code"?: string | null
+                  }
+                  Update: {
+                    "business_id"?: string | null,"city_id"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"end_time"?: string | null,"id"?: string,"image_url"?: string | null,"is_nationwide"?: boolean,"owner_id"?: string,"published_at"?: string | null,"region_id"?: string | null,"start_date"?: string,"start_time"?: string | null,"state_id"?: number | null,"street_address"?: string | null,"suspended_at"?: string | null,"title"?: string,"updated_at"?: string,"venue_name"?: string | null,"zip_code"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "events_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regional_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_state_id_fkey"
+      columns: ["state_id"]
+isOneToOne: false
+      referencedRelation: "states"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"listing_purchases": {
+                  Row: {
+                    "business_id": string,"created_at": string,"expires_at": string | null,"id": string,"is_active": boolean,"owner_id": string,"payment_intent_id": string | null,"payment_verified": boolean,"payment_verified_at": string | null,"payment_verified_idempotency_key": string | null,"plan_id": string,"price_cents_paid": number,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"owner_id": string,"payment_intent_id"?: string | null,"payment_verified"?: boolean,"payment_verified_at"?: string | null,"payment_verified_idempotency_key"?: string | null,"plan_id": string,"price_cents_paid": number,"starts_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"owner_id"?: string,"payment_intent_id"?: string | null,"payment_verified"?: boolean,"payment_verified_at"?: string | null,"payment_verified_idempotency_key"?: string | null,"plan_id"?: string,"price_cents_paid"?: number,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listing_purchases_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listing_purchases_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "pricing_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pricing": {
+                  Row: {
+                    "created_at": string,"id": string,"plan_id": string,"price_cents": number,"valid_from": string,"valid_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"plan_id": string,"price_cents": number,"valid_from"?: string,"valid_until"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"plan_id"?: string,"price_cents"?: number,"valid_from"?: string,"valid_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pricing_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "pricing_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pricing_plans": {
+                  Row: {
+                    "billing_period": number,"created_at": string,"description": string | null,"id": string,"is_purchasable": boolean,"name": string,"product_type_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billing_period": number,"created_at"?: string,"description"?: string | null,"id"?: string,"is_purchasable"?: boolean,"name": string,"product_type_id": string
+                  }
+                  Update: {
+                    "billing_period"?: number,"created_at"?: string,"description"?: string | null,"id"?: string,"is_purchasable"?: boolean,"name"?: string,"product_type_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pricing_plans_product_type_id_fkey"
+      columns: ["product_type_id"]
+isOneToOne: false
+      referencedRelation: "product_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_types": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "account_status": Database["public"]['Enums']["account_status"],"avatar_url": string | null,"created_at": string,"deletion_confirmed_at": string | null,"deletion_reason": string | null,"deletion_requested_at": string | null,"deletion_state": Database["public"]['Enums']["deletion_state"] | null,"full_name": string | null,"id": string,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_status"?: Database["public"]['Enums']["account_status"],"avatar_url"?: string | null,"created_at"?: string,"deletion_confirmed_at"?: string | null,"deletion_reason"?: string | null,"deletion_requested_at"?: string | null,"deletion_state"?: Database["public"]['Enums']["deletion_state"] | null,"full_name"?: string | null,"id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"updated_at"?: string
+                  }
+                  Update: {
+                    "account_status"?: Database["public"]['Enums']["account_status"],"avatar_url"?: string | null,"created_at"?: string,"deletion_confirmed_at"?: string | null,"deletion_reason"?: string | null,"deletion_requested_at"?: string | null,"deletion_state"?: Database["public"]['Enums']["deletion_state"] | null,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"regional_group_states": {
+                  Row: {
+                    "id": string,"region_id": string,"state_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"region_id": string,"state_id": number
+                  }
+                  Update: {
+                    "id"?: string,"region_id"?: string,"state_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "regional_group_states_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regional_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "regional_group_states_state_id_fkey"
+      columns: ["state_id"]
+isOneToOne: false
+      referencedRelation: "states"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"regional_groups": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"states": {
+                  Row: {
+                    "code": string,"created_at": string,"id": number,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id": number,"name": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: number,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "confirm_account_deletion":
+{ Args: { "p_user_id": string }; Returns: Json
+                           },
+"get_active_subscription_for_ad":
+{ Args: { "p_ad_id": string }; Returns: {
+              "base_price_cents": number,"expires_at": string,"is_active": boolean,"owner_id": string,"payment_verified": boolean,"purchase_id": string
+            }[]
+                           },
+"get_current_admin":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"request_account_deletion":
+{ Args: { "p_user_id": string }; Returns: Json
+                           },
+"require_admin_access":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"suspend_advertisement":
+{ Args: { "p_ad_id": string,"p_reason": string }; Returns: Json
+                           },
+"suspend_business":
+{ Args: { "p_business_id": string,"p_reason": string }; Returns: Json
+                           },
+"suspend_customer_account":
+{ Args: { "p_reason": string,"p_user_id": string }; Returns: Json
+                           },
+"verify_ad_purchase":
+{ Args: { "p_idempotency_key": string,"p_purchase_id": string }; Returns: Json
+                           },
+"verify_listing_purchase":
+{ Args: { "p_idempotency_key": string,"p_purchase_id": string }; Returns: Json
+                           }
+          }
+          Enums: {
+            "account_status": "active"|"suspended"|"deleted","ad_placement_type": "homepage"|"directory","ad_rotation_strategy": "fixed"|"rotating","ad_size": "small"|"medium"|"large","content_status": "draft"|"published"|"suspended","deletion_state": "requested"|"confirmed"|"processing"|"completed","listing_tier": "free"|"premium","user_role": "customer"|"administrator"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            "account_status": ["active", "suspended", "deleted"],"ad_placement_type": ["homepage", "directory"],"ad_rotation_strategy": ["fixed", "rotating"],"ad_size": ["small", "medium", "large"],"content_status": ["draft", "published", "suspended"],"deletion_state": ["requested", "confirmed", "processing", "completed"],"listing_tier": ["free", "premium"],"user_role": ["customer", "administrator"]
+          }
+        }
+} as const
