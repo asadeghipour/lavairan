@@ -2,10 +2,24 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "public": {
           Tables: {
-            "ad_checkout_settings": {
+            "ad_annual_discount": {
+                  Row: {
+                    "discount_basis_points": number,"singleton": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "discount_basis_points": number,"singleton"?: boolean
+                  }
+                  Update: {
+                    "discount_basis_points"?: number,"singleton"?: boolean
+                  }
+                  Relationships: [
+
+                  ]
+                },"ad_checkout_settings": {
                   Row: {
                     "hold_seconds": number,"singleton": boolean
                   }
@@ -55,14 +69,14 @@ isOneToOne: true
                   ]
                 },"ad_pricing_dimensions": {
                   Row: {
-                    "ad_size": Database["public"]['Enums']["ad_size"],"coverage": string,"duration_days": number,"page": string,"plan_id": string,"position_type": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                    "ad_size": Database["public"]['Enums']["ad_size"],"coverage": string,"duration_days": number | null,"page": string,"plan_id": string,"position_type": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "ad_size": Database["public"]['Enums']["ad_size"],"coverage": string,"duration_days": number,"page": string,"plan_id": string,"position_type": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                    "ad_size": Database["public"]['Enums']["ad_size"],"coverage": string,"duration_days"?: number | null,"page": string,"plan_id": string,"position_type": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
                   }
                   Update: {
-                    "ad_size"?: Database["public"]['Enums']["ad_size"],"coverage"?: string,"duration_days"?: number,"page"?: string,"plan_id"?: string,"position_type"?: string,"strategy"?: Database["public"]['Enums']["ad_rotation_strategy"]
+                    "ad_size"?: Database["public"]['Enums']["ad_size"],"coverage"?: string,"duration_days"?: number | null,"page"?: string,"plan_id"?: string,"position_type"?: string,"strategy"?: Database["public"]['Enums']["ad_rotation_strategy"]
                   }
                   Relationships: [
                     {
@@ -71,6 +85,12 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "pricing_plans"
       referencedColumns: ["id","billing_period"]
+    },{
+      foreignKeyName: "ad_pricing_dimensions_plan_id_fk"
+      columns: ["plan_id"]
+isOneToOne: true
+      referencedRelation: "pricing_plans"
+      referencedColumns: ["id"]
     }
                   ]
                 },"ad_purchases": {
@@ -99,16 +119,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"ad_reservations": {
+                },"ad_recurring_consent_events": {
                   Row: {
-                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"category_id": string | null,"coverage": string,"covered_states": (number)[] | null,"created_at": string,"duration_days": number,"expires_at": string,"hold_expires_at": string,"id": string,"lane": number,"owner_id": string,"page": string,"plan_id": string,"position_id": number,"position_type": string,"price_cents": number,"pricing_id": string,"purchase_id": string,"region_id": string | null,"starts_at": string,"state_id": number | null,"status": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                    "action": string,"amount_cents": number | null,"cadence": string | null,"consent_version": string | null,"created_at": string,"id": string,"owner_id": string,"subscription_id": string,"terms_text": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"category_id"?: string | null,"coverage": string,"covered_states"?: (number)[] | null,"created_at"?: string,"duration_days": number,"expires_at": string,"hold_expires_at": string,"id"?: string,"lane": number,"owner_id": string,"page": string,"plan_id": string,"position_id": number,"position_type": string,"price_cents": number,"pricing_id": string,"purchase_id": string,"region_id"?: string | null,"starts_at": string,"state_id"?: number | null,"status"?: string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                    "action": string,"amount_cents"?: number | null,"cadence"?: string | null,"consent_version"?: string | null,"created_at"?: string,"id"?: string,"owner_id": string,"subscription_id": string,"terms_text"?: string | null
                   }
                   Update: {
-                    "ad_id"?: string,"ad_size"?: Database["public"]['Enums']["ad_size"],"category_id"?: string | null,"coverage"?: string,"covered_states"?: (number)[] | null,"created_at"?: string,"duration_days"?: number,"expires_at"?: string,"hold_expires_at"?: string,"id"?: string,"lane"?: number,"owner_id"?: string,"page"?: string,"plan_id"?: string,"position_id"?: number,"position_type"?: string,"price_cents"?: number,"pricing_id"?: string,"purchase_id"?: string,"region_id"?: string | null,"starts_at"?: string,"state_id"?: number | null,"status"?: string,"strategy"?: Database["public"]['Enums']["ad_rotation_strategy"]
+                    "action"?: string,"amount_cents"?: number | null,"cadence"?: string | null,"consent_version"?: string | null,"created_at"?: string,"id"?: string,"owner_id"?: string,"subscription_id"?: string,"terms_text"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_recurring_consent_events_consent_version_fkey"
+      columns: ["consent_version"]
+isOneToOne: false
+      referencedRelation: "ad_recurring_terms"
+      referencedColumns: ["version"]
+    },{
+      foreignKeyName: "ad_recurring_consent_events_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "ad_subscriptions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ad_recurring_terms": {
+                  Row: {
+                    "active": boolean,"created_at": string,"terms": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"terms": string,"version": string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"terms"?: string,"version"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"ad_reservations": {
+                  Row: {
+                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"category_id": string | null,"coverage": string,"covered_states": (number)[] | null,"created_at": string,"duration_days": number | null,"expires_at": string,"hold_expires_at": string,"id": string,"lane": number,"owner_id": string,"page": string,"period_kind": string,"plan_id": string,"position_id": number,"position_type": string,"price_cents": number,"pricing_id": string,"purchase_id": string,"region_id": string | null,"starts_at": string,"state_id": number | null,"status": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"category_id"?: string | null,"coverage": string,"covered_states"?: (number)[] | null,"created_at"?: string,"duration_days"?: number | null,"expires_at": string,"hold_expires_at": string,"id"?: string,"lane": number,"owner_id": string,"page": string,"period_kind"?: string,"plan_id": string,"position_id": number,"position_type": string,"price_cents": number,"pricing_id": string,"purchase_id": string,"region_id"?: string | null,"starts_at": string,"state_id"?: number | null,"status"?: string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                  }
+                  Update: {
+                    "ad_id"?: string,"ad_size"?: Database["public"]['Enums']["ad_size"],"category_id"?: string | null,"coverage"?: string,"covered_states"?: (number)[] | null,"created_at"?: string,"duration_days"?: number | null,"expires_at"?: string,"hold_expires_at"?: string,"id"?: string,"lane"?: number,"owner_id"?: string,"page"?: string,"period_kind"?: string,"plan_id"?: string,"position_id"?: number,"position_type"?: string,"price_cents"?: number,"pricing_id"?: string,"purchase_id"?: string,"region_id"?: string | null,"starts_at"?: string,"state_id"?: number | null,"status"?: string,"strategy"?: Database["public"]['Enums']["ad_rotation_strategy"]
                   }
                   Relationships: [
                     {
@@ -193,6 +253,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ad_subscription_periods": {
+                  Row: {
+                    "consent_event_id": string | null,"discount_basis_points": number | null,"period_number": number,"purchase_id": string,"subscription_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_event_id"?: string | null,"discount_basis_points"?: number | null,"period_number": number,"purchase_id": string,"subscription_id": string
+                  }
+                  Update: {
+                    "consent_event_id"?: string | null,"discount_basis_points"?: number | null,"period_number"?: number,"purchase_id"?: string,"subscription_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_periods_consent_event_fk"
+      columns: ["consent_event_id","subscription_id"]
+isOneToOne: false
+      referencedRelation: "ad_recurring_consent_events"
+      referencedColumns: ["id","subscription_id"]
+    },{
+      foreignKeyName: "ad_subscription_periods_purchase_id_fkey"
+      columns: ["purchase_id"]
+isOneToOne: true
+      referencedRelation: "ad_purchases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_subscription_periods_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "ad_subscriptions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ad_subscriptions": {
+                  Row: {
+                    "ad_id": string,"auto_renew": boolean,"cadence": string,"cancelled_at": string | null,"created_at": string,"id": string,"owner_id": string,"paid_through": string | null,"plan_id": string,"recurring_consent_amount_cents": number | null,"recurring_consent_at": string | null,"recurring_consent_event_id": string | null,"recurring_consent_version": string | null,"state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad_id": string,"auto_renew"?: boolean,"cadence": string,"cancelled_at"?: string | null,"created_at"?: string,"id"?: string,"owner_id": string,"paid_through"?: string | null,"plan_id": string,"recurring_consent_amount_cents"?: number | null,"recurring_consent_at"?: string | null,"recurring_consent_event_id"?: string | null,"recurring_consent_version"?: string | null,"state"?: string
+                  }
+                  Update: {
+                    "ad_id"?: string,"auto_renew"?: boolean,"cadence"?: string,"cancelled_at"?: string | null,"created_at"?: string,"id"?: string,"owner_id"?: string,"paid_through"?: string | null,"plan_id"?: string,"recurring_consent_amount_cents"?: number | null,"recurring_consent_at"?: string | null,"recurring_consent_event_id"?: string | null,"recurring_consent_version"?: string | null,"state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_subscriptions_ad_id_fkey"
+      columns: ["ad_id"]
+isOneToOne: false
+      referencedRelation: "advertisements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_subscriptions_consent_event_fk"
+      columns: ["recurring_consent_event_id","id"]
+isOneToOne: false
+      referencedRelation: "ad_recurring_consent_events"
+      referencedColumns: ["id","subscription_id"]
+    },{
+      foreignKeyName: "ad_subscriptions_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "pricing_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"advertisements": {
                   Row: {
                     "ad_size": Database["public"]['Enums']["ad_size"],"business_id": string | null,"category_id": string | null,"content": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"id": string,"image_url": string | null,"is_nationwide": boolean,"landing_url": string | null,"owner_id": string,"placement_type": Database["public"]['Enums']["ad_placement_type"],"published_at": string | null,"region_id": string | null,"rotation_interval_seconds": number | null,"rotation_strategy": Database["public"]['Enums']["ad_rotation_strategy"],"state_id": number | null,"suspended_at": string | null,"title": string,"updated_at": string
@@ -243,7 +367,7 @@ isOneToOne: false
                     "action"?: string,"actor_user_id"?: string | null,"admin_user_id"?: string | null,"created_at"?: string,"details"?: Json | null,"id"?: string,"reason"?: string | null,"resource_id"?: string | null,"resource_type"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"business_categories": {
                   Row: {
@@ -329,7 +453,7 @@ isOneToOne: false
                     "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"slug"?: string,"sort_order"?: number
                   }
                   Relationships: [
-                    
+
                   ]
                 },"cities": {
                   Row: {
@@ -363,7 +487,7 @@ isOneToOne: false
                     "created_at"?: string,"id"?: string,"is_read"?: boolean,"message"?: string,"notification_type"?: string,"read_at"?: string | null,"reason"?: string | null,"title"?: string,"user_id"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"events": {
                   Row: {
@@ -451,14 +575,14 @@ isOneToOne: false
                   ]
                 },"pricing_plans": {
                   Row: {
-                    "billing_period": number,"created_at": string,"description": string | null,"id": string,"is_purchasable": boolean,"name": string,"product_type_id": string
+                    "billing_model": string,"billing_period": number | null,"created_at": string,"description": string | null,"id": string,"is_purchasable": boolean,"name": string,"product_type_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "billing_period": number,"created_at"?: string,"description"?: string | null,"id"?: string,"is_purchasable"?: boolean,"name": string,"product_type_id": string
+                    "billing_model"?: string,"billing_period"?: number | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_purchasable"?: boolean,"name": string,"product_type_id": string
                   }
                   Update: {
-                    "billing_period"?: number,"created_at"?: string,"description"?: string | null,"id"?: string,"is_purchasable"?: boolean,"name"?: string,"product_type_id"?: string
+                    "billing_model"?: string,"billing_period"?: number | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_purchasable"?: boolean,"name"?: string,"product_type_id"?: string
                   }
                   Relationships: [
                     {
@@ -481,7 +605,7 @@ isOneToOne: false
                     "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"profiles": {
                   Row: {
@@ -495,7 +619,7 @@ isOneToOne: false
                     "account_status"?: Database["public"]['Enums']["account_status"],"avatar_url"?: string | null,"created_at"?: string,"deletion_confirmed_at"?: string | null,"deletion_reason"?: string | null,"deletion_requested_at"?: string | null,"deletion_state"?: Database["public"]['Enums']["deletion_state"] | null,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"regional_group_states": {
                   Row: {
@@ -535,7 +659,7 @@ isOneToOne: false
                     "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"states": {
                   Row: {
@@ -549,7 +673,7 @@ isOneToOne: false
                     "code"?: string,"created_at"?: string,"id"?: number,"name"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 }
           }
@@ -560,13 +684,25 @@ isOneToOne: false
             "cancel_ad_reservation":
 { Args: { "p_reservation_id": string }; Returns: undefined
                            },
+"cancel_calendar_ad_subscription":
+{ Args: { "p_subscription_id": string }; Returns: undefined
+                           },
 "confirm_account_deletion":
 { Args: { "p_user_id": string }; Returns: Json
+                           },
+"expire_calendar_ad_subscriptions":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "get_active_subscription_for_ad":
 { Args: { "p_ad_id": string }; Returns: {
               "base_price_cents": number,"expires_at": string,"is_active": boolean,"owner_id": string,"payment_verified": boolean,"purchase_id": string
             }[]
+                           },
+"get_ad_renewal_quote":
+{ Args: { "p_subscription_id": string }; Returns: Json
+                           },
+"get_calendar_ad_charge":
+{ Args: { "p_purchase_id": string }; Returns: Json
                            },
 "get_current_admin":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -584,6 +720,15 @@ isOneToOne: false
                            },
 "reserve_ad_position":
 { Args: { "p_ad_id": string,"p_plan_id": string,"p_position_type": string }; Returns: string
+                           },
+"reserve_calendar_ad_renewal":
+{ Args: { "p_subscription_id": string }; Returns: string
+                           },
+"set_ad_auto_renewal":
+{ Args: { "p_amount_cents"?: number,"p_consent_version"?: string,"p_enabled": boolean,"p_subscription_id": string }; Returns: undefined
+                           },
+"start_calendar_ad_subscription":
+{ Args: { "p_ad_id": string,"p_cadence": string,"p_plan_id": string,"p_position_type": string }; Returns: string
                            },
 "suspend_advertisement":
 { Args: { "p_ad_id": string,"p_reason": string }; Returns: Json
