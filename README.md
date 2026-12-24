@@ -16,6 +16,12 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Customer applications
+
+The Advertise With Us form requires migration 009. It creates pending applications only; approval and account activation are not implemented. City is free text because the reference city list is not exhaustive.
+
+The submission RPC enforces a shared limit of 30 accepted applications per 10 minutes and 100 per 24 hours, as well as one pending application per normalized email. These limits bound stored submissions but can be exhausted by an attacker; they are not per-client rate limits or email verification. Before public deployment, protect both the application endpoint and the directly reachable Supabase submission RPC with trusted-edge abuse controls. Do not rely on client-supplied forwarding headers.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

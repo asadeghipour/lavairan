@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Suspense fallback={<Link href="/events">Events</Link>}>
                 <LocationLink href="/events">Events</LocationLink>
               </Suspense>
-              <Link href="/#advertise" className="nav-cta">Advertise With Us <span aria-hidden="true">↗</span></Link>
+              <Link href="/advertise" className="nav-cta">Advertise With Us <span aria-hidden="true">↗</span></Link>
             </nav>
           </div>
         </header>

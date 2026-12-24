@@ -475,6 +475,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"customer_applications": {
+                  Row: {
+                    "business_description": string,"business_name": string,"category_id": string,"city": string,"created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"state_id": number,"status": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_description": string,"business_name": string,"category_id": string,"city": string,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"phone": string,"state_id": number,"status"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "business_description"?: string,"business_name"?: string,"category_id"?: string,"city"?: string,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"phone"?: string,"state_id"?: number,"status"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_applications_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_applications_state_id_fkey"
+      columns: ["state_id"]
+isOneToOne: false
+      referencedRelation: "states"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"customer_notifications": {
                   Row: {
                     "created_at": string,"id": string,"is_read": boolean,"message": string,"notification_type": string,"read_at": string | null,"reason": string | null,"title": string,"user_id": string
@@ -749,6 +775,9 @@ isOneToOne: false
                            },
 "start_calendar_ad_subscription":
 { Args: { "p_ad_id": string,"p_cadence": string,"p_plan_id": string,"p_position_type": string }; Returns: string
+                           },
+"submit_customer_application":
+{ Args: { "p_business_name": string,"p_category_id": string,"p_city": string,"p_description": string,"p_email": string,"p_full_name": string,"p_phone": string,"p_state_id": number,"p_website": string }; Returns: undefined
                            },
 "suspend_advertisement":
 { Args: { "p_ad_id": string,"p_reason": string }; Returns: Json

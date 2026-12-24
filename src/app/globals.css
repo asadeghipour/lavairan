@@ -124,6 +124,21 @@ a:focus-visible, select:focus-visible { outline: 3px solid #d6a957; outline-offs
 .empty-events strong { color: var(--ink); font-size: 14px; }
 .empty-events p { margin: 5px 0 0; font-size: 13px; }
 
+.application-page { max-width: 760px; }
+.application-card { padding: 20px; background: #fff; border: 1px solid #dce7df; border-radius: 4px; }
+.application-card h1 { margin: 0; font: 700 24px/1.2 Georgia, serif; }
+.application-card > p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.application-form { display: grid; gap: 14px; }
+.application-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
+.application-form input, .application-form select, .application-form textarea { width: 100%; min-width: 0; padding: 9px; color: var(--ink); background: #fff; border: 1px solid #aebfc2; border-radius: 3px; font: inherit; }
+.application-form textarea { resize: vertical; }
+.application-form label span { color: var(--muted); font-size: 12px; font-weight: 400; }
+.application-form input:focus-visible, .application-form textarea:focus-visible, .application-form button:focus-visible { outline: 3px solid #d6a957; outline-offset: 3px; }
+.application-form button { justify-self: start; padding: 10px 16px; border: 0; border-radius: 3px; color: #fff; background: var(--green); font-weight: 700; cursor: pointer; }
+.application-form button:disabled { opacity: .6; cursor: wait; }
+.application-error { color: #a22d36; font-size: 13px; }
+.application-message { color: var(--green) !important; }
+
 .site-footer { color: #d7e4e3; background: #112e3c; }
 .footer-inner { width: calc(100% - 48px); margin: auto; padding: 12px 0 6px; }
 .footer-inner nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
