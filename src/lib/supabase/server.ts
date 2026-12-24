@@ -5,11 +5,11 @@ import { cookies } from "next/headers";
 import type { Database } from "@/types/database.types";
 import { getSupabaseConfig, supabaseCookieOptions } from "./config";
 
-export async function createClient() {
+export async function createClient<T = Database>() {
   const cookieStore = await cookies();
   const { url, publishableKey } = getSupabaseConfig();
 
-  return createServerClient<Database>(url, publishableKey, {
+  return createServerClient<T>(url, publishableKey, {
     cookieOptions: supabaseCookieOptions,
     cookies: {
       getAll() {

@@ -477,14 +477,14 @@ isOneToOne: false
                   ]
                 },"customer_applications": {
                   Row: {
-                    "business_description": string,"business_name": string,"category_id": string,"city": string,"created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"state_id": number,"status": string,"website": string | null
+                    "business_description": string,"business_name": string,"category_id": string,"city": string,"created_at": string,"email": string,"full_name": string,"id": string,"invitation_state": string,"phone": string,"review_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"state_id": number,"status": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_description": string,"business_name": string,"category_id": string,"city": string,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"phone": string,"state_id": number,"status"?: string,"website"?: string | null
+                    "business_description": string,"business_name": string,"category_id": string,"city": string,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"invitation_state"?: string,"phone": string,"review_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"state_id": number,"status"?: string,"website"?: string | null
                   }
                   Update: {
-                    "business_description"?: string,"business_name"?: string,"category_id"?: string,"city"?: string,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"phone"?: string,"state_id"?: number,"status"?: string,"website"?: string | null
+                    "business_description"?: string,"business_name"?: string,"category_id"?: string,"city"?: string,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"invitation_state"?: string,"phone"?: string,"review_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"state_id"?: number,"status"?: string,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -758,6 +758,9 @@ isOneToOne: false
               "ad_id": string,"content": string,"image_url": string,"landing_url": string,"position_id": number,"position_number": number,"position_type": string,"title": string
             }[]
                            },
+"record_customer_invitation_failure":
+{ Args: { "p_application_id": string,"p_error_code": string,"p_nonce": string }; Returns: undefined
+                           },
 "request_account_deletion":
 { Args: { "p_user_id": string }; Returns: Json
                            },
@@ -770,11 +773,17 @@ isOneToOne: false
 "reserve_calendar_ad_renewal":
 { Args: { "p_subscription_id": string }; Returns: string
                            },
+"review_customer_application":
+{ Args: { "p_application_id": string,"p_decision": string,"p_reason": string }; Returns: undefined
+                           },
 "set_ad_auto_renewal":
 { Args: { "p_amount_cents"?: number,"p_consent_version"?: string,"p_enabled": boolean,"p_subscription_id": string }; Returns: undefined
                            },
 "start_calendar_ad_subscription":
 { Args: { "p_ad_id": string,"p_cadence": string,"p_plan_id": string,"p_position_type": string }; Returns: string
+                           },
+"start_customer_invitation":
+{ Args: { "p_application_id": string }; Returns: Json
                            },
 "submit_customer_application":
 { Args: { "p_business_name": string,"p_category_id": string,"p_city": string,"p_description": string,"p_email": string,"p_full_name": string,"p_phone": string,"p_state_id": number,"p_website": string }; Returns: undefined
