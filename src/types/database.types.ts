@@ -355,6 +355,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"agreement_documents": {
+                  Row: {
+                    "body": string,"id": string,"kind": string,"published_at": string,"published_by": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"id"?: string,"kind": string,"published_at"?: string,"published_by": string,"version": string
+                  }
+                  Update: {
+                    "body"?: string,"id"?: string,"kind"?: string,"published_at"?: string,"published_by"?: string,"version"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"audit_logs": {
                   Row: {
                     "action": string,"actor_user_id": string | null,"admin_user_id": string | null,"created_at": string,"details": Json | null,"id": string,"reason": string | null,"resource_id": string | null,"resource_type": string
@@ -727,7 +741,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "cancel_ad_reservation":
+            "activate_invited_customer":
+{ Args: { "p_agreed": boolean,"p_customer_agreement": string,"p_privacy_policy": string,"p_terms_of_service": string }; Returns: undefined
+                           },
+"cancel_ad_reservation":
 { Args: { "p_reservation_id": string }; Returns: undefined
                            },
 "cancel_calendar_ad_subscription":
@@ -735,6 +752,11 @@ isOneToOne: false
                            },
 "confirm_account_deletion":
 { Args: { "p_user_id": string }; Returns: Json
+                           },
+"current_agreements":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"kind": string,"version": string
+            }[]
                            },
 "expire_calendar_ad_subscriptions":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -757,6 +779,12 @@ isOneToOne: false
 { Args: { "p_category_id": string,"p_page": string,"p_region_id"?: string,"p_state_id": number }; Returns: {
               "ad_id": string,"content": string,"image_url": string,"landing_url": string,"position_id": number,"position_number": number,"position_type": string,"title": string
             }[]
+                           },
+"invited_customer_eligible":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"publish_agreement":
+{ Args: { "p_body": string,"p_kind": string,"p_version": string }; Returns: string
                            },
 "record_customer_invitation_failure":
 { Args: { "p_application_id": string,"p_error_code": string,"p_nonce": string }; Returns: undefined

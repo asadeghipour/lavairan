@@ -26,7 +26,13 @@ The submission RPC enforces a shared limit of 30 accepted applications per 10 mi
 
 Migration 010 adds `/admin/login` and `/admin/applications`. Administrators need an active administrator profile and a previously enrolled TOTP factor; reviews require MFA and a reason. Configure `SUPABASE_SERVICE_ROLE_KEY` and `PUBLIC_URL` as server-only environment variables, configure Auth email delivery, and allow the `/activate` redirect in Supabase Auth. Never expose the service-role key to the browser. The application refuses to send invitations unless public and anonymous Auth signup are disabled in the running Auth service; updating the local configuration alone does not change an already running service.
 
-Approved invitees have no active customer profile. The activation page is a placeholder: agreement acceptance, customer activation, and the dashboard are not yet implemented. Following an invitation can consume its one-time link and create an Auth session, but does not activate customer access. Implement a secure recovery path when activation is added.
+## Customer activation and agreements
+
+Migration 011 enables `/activate` and `/admin/agreements`. An active administrator with an enrolled MFA factor can publish separately versioned Customer Agreement, Terms of Service, and Privacy Policy text. Only publish approved text; published versions cannot be edited. Activation is blocked until all three current documents are published.
+
+An invited customer must verify the invitation, set and confirm a password, and explicitly accept the current documents. The database checks the invitation's approved application and verified Auth identity, requires a password change and current document IDs, and atomically creates the customer profile and versioned acceptance records. Existing customer profiles are not changed. Document acceptance is separate from any recurring billing consent.
+
+If an invitation has expired or been consumed, request a recovery email on `/activate` and open the link in the same browser that requested it. Auth email delivery, rate limits, and the `/activate` redirect allow-list must be configured. Cross-origin Auth deployments must expose `X-Supabase-Api-Version` so the SDK can identify Auth errors. Public and anonymous Auth signup must remain disabled in the running service. The customer dashboard is not part of this step.
 
 An explicit pre-delivery email rate-limit failure may be retried if no Auth account exists. Sending or uncertain outcomes cannot be retried through the application because delivery and completion may be ambiguous; investigate them with the Auth and email operators. Do not manually reset an invitation while its original request might still execute.
 
