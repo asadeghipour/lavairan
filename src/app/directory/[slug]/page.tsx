@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BusinessListings } from "@/components/business-listings";
 import { DirectoryFrame } from "@/components/directory-frame";
 import { LocationLink } from "@/components/location-link";
+import { categoryName } from "@/lib/categories";
 import { getLocationSelection, type SearchParams } from "@/lib/location";
 import { getCategory, getCategoryListings, getDirectoryAds, getLocations } from "@/lib/supabase/public-data";
 
@@ -26,7 +27,7 @@ async function CategoryContent({ params, searchParams }: {
       stateId={stateId} cityId={city?.id ?? null} pathname={`/directory/${encodeURIComponent(slug)}`}>
       <section className="directory-section">
         <div className="section-heading">
-          <h2>{category.name}</h2>
+          <h2>{categoryName(category)}</h2>
           <LocationLink className="text-link" href="/directory">All categories ←</LocationLink>
         </div>
         {category.description && <p className="directory-intro">{category.description}</p>}

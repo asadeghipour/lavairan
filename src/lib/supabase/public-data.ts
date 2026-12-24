@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import type { Database } from "@/types/database.types";
+import { eventIsUpcoming } from "@/lib/events";
 import { getSupabaseConfig } from "./config";
 
 // The generator marks these nullable PostgreSQL arguments as non-nullable.
@@ -31,21 +32,29 @@ function publicClient() {
 
 export const getLocations = cache(async () => {
   const supabase = publicClient();
-  const [regions, states, cities, regionStates] = await Promise.all([
+  const [regions, states, regionStates] = await Promise.all([
     supabase.from("regional_groups").select("id, name").order("name"),
     supabase.from("states").select("id, name").order("name"),
-    supabase.from("cities").select("id, name, state_id").order("name"),
     supabase.from("regional_group_states").select("region_id, state_id"),
   ]);
-  if (regions.error || states.error || cities.error || regionStates.error) {
+  if (regions.error || states.error || regionStates.error) {
     throw new Error("Unable to load locations.", {
-      cause: regions.error ?? states.error ?? cities.error ?? regionStates.error,
+      cause: regions.error ?? states.error ?? regionStates.error,
     });
+  }
+  const cities: Pick<Database["public"]["Tables"]["cities"]["Row"], "id" | "name" | "state_id">[] = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const result = await supabase.from("cities").select("id, name, state_id")
+      .order("name").order("id").range(offset, offset + pageSize - 1);
+    if (result.error) throw new Error("Unable to load cities.", { cause: result.error });
+    cities.push(...result.data);
+    if (result.data.length < pageSize) break;
   }
   return {
     regions: regions.data,
     states: states.data,
-    cities: cities.data,
+    cities,
     regionStates: regionStates.data,
   };
 });
@@ -67,7 +76,7 @@ export async function getCategory(slug: string) {
 }
 
 export async function getDirectoryAds(
-  page: "directory" | "category",
+  page: "directory" | "category" | "events",
   categoryId: string | null,
   regionId: string | null,
   stateId: number | null,
@@ -137,18 +146,45 @@ export async function getCategoryListings(
 
 export type CategoryListing = Awaited<ReturnType<typeof getCategoryListings>>[number];
 
+function earliestLocalDate(now: Date) {
+  return new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+export async function getEvents() {
+  const supabase = publicClient();
+  const now = new Date();
+  const earliest = earliestLocalDate(now);
+  const events: Database["public"]["Tables"]["events"]["Row"][] = [];
+  const pageSize = 200;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase.from("events").select("*")
+      .eq("content_status", "published")
+      .or(`end_date.gte.${earliest},and(end_date.is.null,start_date.gte.${earliest})`)
+      .order("start_date").order("id").range(offset, offset + pageSize - 1);
+    if (error) throw new Error("Unable to load events.", { cause: error });
+    events.push(...data.filter((event) => eventIsUpcoming(event, now)));
+    if (data.length < pageSize) return events;
+  }
+}
+
+export async function getEvent(id: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+  const now = new Date();
+  const earliest = earliestLocalDate(now);
+  const { data, error } = await publicClient().from("events").select("*")
+    .eq("id", id).eq("content_status", "published")
+    .or(`end_date.gte.${earliest},and(end_date.is.null,start_date.gte.${earliest})`).maybeSingle();
+  if (error) throw new Error("Unable to load the event.", { cause: error });
+  return data && eventIsUpcoming(data, now) ? data : null;
+}
+
+export type PublicEvent = Awaited<ReturnType<typeof getEvents>>[number];
+
 export async function getHomeData(regionId: string | null, stateId: number | null) {
   const supabase = publicClient();
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
   const [categories, events, ads] = await Promise.all([
     supabase.from("categories").select("id, name, slug, description").order("sort_order").order("name"),
-    supabase.from("events").select("id, title, start_date, venue_name, city_id, state_id, region_id, is_nationwide")
-      .eq("content_status", "published").gte("start_date", today).order("start_date"),
+    getEvents(),
     supabase.rpc("get_visible_ad_positions", {
       p_page: "homepage",
       p_category_id: null,
@@ -156,10 +192,10 @@ export async function getHomeData(regionId: string | null, stateId: number | nul
       p_region_id: regionId,
     }),
   ]);
-  if (categories.error || events.error || ads.error) {
+  if (categories.error || ads.error) {
     throw new Error("Unable to load homepage content.", {
-      cause: categories.error ?? events.error ?? ads.error,
+      cause: categories.error ?? ads.error,
     });
   }
-  return { categories: categories.data, events: events.data, ads: ads.data };
+  return { categories: categories.data, events, ads: ads.data };
 }

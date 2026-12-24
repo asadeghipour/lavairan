@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LocationSelector } from "@/components/location-selector";
 import { LocationLink } from "@/components/location-link";
-import { HeritageBanner } from "@/components/heritage-banner";
 import { getLocations } from "@/lib/supabase/public-data";
 import "./globals.css";
 
@@ -60,12 +59,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Suspense fallback={<Link href="/directory">Business Directory</Link>}>
                 <LocationLink href="/directory">Business Directory</LocationLink>
               </Suspense>
-              <Link href="/#events">Events</Link>
+              <Suspense fallback={<Link href="/events">Events</Link>}>
+                <LocationLink href="/events">Events</LocationLink>
+              </Suspense>
               <Link href="/#advertise" className="nav-cta">Advertise With Us <span aria-hidden="true">↗</span></Link>
             </nav>
           </div>
         </header>
-        <HeritageBanner />
         <div className="public-body-scroll" role="region" aria-label="Page content" tabIndex={0}>
           {children}
           <footer className="site-footer" id="advertise">

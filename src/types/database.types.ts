@@ -489,16 +489,36 @@ isOneToOne: false
                   Relationships: [
 
                   ]
-                },"events": {
+                },"event_video_preparations": {
                   Row: {
-                    "business_id": string | null,"city_id": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"description": string | null,"end_date": string | null,"end_time": string | null,"id": string,"image_url": string | null,"is_nationwide": boolean,"owner_id": string,"published_at": string | null,"region_id": string | null,"start_date": string,"start_time": string | null,"state_id": number | null,"street_address": string | null,"suspended_at": string | null,"title": string,"updated_at": string,"venue_name": string | null,"zip_code": string | null
+                    "created_at": string,"event_id": string,"object_key": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id"?: string | null,"city_id"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"end_time"?: string | null,"id"?: string,"image_url"?: string | null,"is_nationwide"?: boolean,"owner_id": string,"published_at"?: string | null,"region_id"?: string | null,"start_date": string,"start_time"?: string | null,"state_id"?: number | null,"street_address"?: string | null,"suspended_at"?: string | null,"title": string,"updated_at"?: string,"venue_name"?: string | null,"zip_code"?: string | null
+                    "created_at"?: string,"event_id": string,"object_key": string
                   }
                   Update: {
-                    "business_id"?: string | null,"city_id"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"end_time"?: string | null,"id"?: string,"image_url"?: string | null,"is_nationwide"?: boolean,"owner_id"?: string,"published_at"?: string | null,"region_id"?: string | null,"start_date"?: string,"start_time"?: string | null,"state_id"?: number | null,"street_address"?: string | null,"suspended_at"?: string | null,"title"?: string,"updated_at"?: string,"venue_name"?: string | null,"zip_code"?: string | null
+                    "created_at"?: string,"event_id"?: string,"object_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_video_preparations_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: true
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
+                  Row: {
+                    "business_id": string | null,"city_id": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"description": string | null,"end_date": string | null,"end_time": string | null,"ends_at": string | null,"event_timezone": string,"id": string,"image_url": string | null,"is_nationwide": boolean,"owner_id": string,"published_at": string | null,"region_id": string | null,"sold_out": boolean,"start_date": string,"start_time": string | null,"state_id": number | null,"street_address": string | null,"suspended_at": string | null,"ticket_url": string | null,"title": string,"updated_at": string,"venue_name": string | null,"zip_code": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id"?: string | null,"city_id"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"end_time"?: string | null,"ends_at"?: never,"event_timezone"?: string,"id"?: string,"image_url"?: string | null,"is_nationwide"?: boolean,"owner_id": string,"published_at"?: string | null,"region_id"?: string | null,"sold_out"?: boolean,"start_date": string,"start_time"?: string | null,"state_id"?: number | null,"street_address"?: string | null,"suspended_at"?: string | null,"ticket_url"?: string | null,"title": string,"updated_at"?: string,"venue_name"?: string | null,"zip_code"?: string | null
+                  }
+                  Update: {
+                    "business_id"?: string | null,"city_id"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"end_time"?: string | null,"ends_at"?: never,"event_timezone"?: string,"id"?: string,"image_url"?: string | null,"is_nationwide"?: boolean,"owner_id"?: string,"published_at"?: string | null,"region_id"?: string | null,"sold_out"?: boolean,"start_date"?: string,"start_time"?: string | null,"state_id"?: number | null,"street_address"?: string | null,"suspended_at"?: string | null,"ticket_url"?: string | null,"title"?: string,"updated_at"?: string,"venue_name"?: string | null,"zip_code"?: string | null
                   }
                   Relationships: [
                     {

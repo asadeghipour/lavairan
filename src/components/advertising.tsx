@@ -1,8 +1,13 @@
-import type { Database } from "@/types/database.types";
+import { AdCard, type VisibleAd } from "@/components/ad-card";
+import { RotatingAd } from "@/components/rotating-ad";
 import { safeWebUrl } from "@/lib/safe-web-url";
 
-type Ad = Database["public"]["Functions"]["get_visible_ad_positions"]["Returns"][number];
-type Position = { kind: "top_banner" | "left_sidebar" | "right_sidebar"; number: number; label?: string };
+type Position = {
+  kind: "top_banner" | "left_sidebar" | "right_sidebar";
+  number: number;
+  label?: string;
+  coverage?: "Nationwide or regional" | "Regional only";
+};
 
 export function Advertising({
   ads,
@@ -10,7 +15,7 @@ export function Advertising({
   preview,
   className,
 }: {
-  ads: Ad[];
+  ads: VisibleAd[];
   positions: Position[];
   preview: boolean;
   className: string;
@@ -29,19 +34,21 @@ export function Advertising({
           ? `${position.number <= 2 ? "Fixed" : "Rotating"} top banner ${position.number <= 2 ? position.number : position.number - 2}`
           : `${position.kind === "left_sidebar" ? "Left" : "Right"} sidebar ${position.number}`);
         const link = safeWebUrl(ad?.landing_url ?? null);
-        const image = safeWebUrl(ad?.image_url ?? null);
-        return ad && link ? (
-          <a className="ad-card" key={`${position.kind}-${position.number}`} href={link} target="_blank" rel="noopener noreferrer sponsored">
-            {image ? (
-              // Customer media is rendered directly so the server does not fetch arbitrary URLs.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={image} alt={ad.title} referrerPolicy="no-referrer" />
-            ) : <span className="ad-copy"><strong>{ad.title}</strong>{ad.content && <span>{ad.content}</span>}</span>}
-            <span className="ad-disclosure">Advertisement</span>
-          </a>
+        const creative = ad && link && (
+          className.split(" ").includes("rotating-ads")
+            ? <RotatingAd ad={ad} key={`${position.kind}-${position.number}`} />
+            : <AdCard ad={ad} key={`${position.kind}-${position.number}`} />
+        );
+        return creative ? (
+          preview && position.coverage ? (
+            <div className="preview-ad-slot" key={`${position.kind}-${position.number}`}>
+              <small className="preview-coverage">{position.coverage}</small>{creative}
+            </div>
+          ) : creative
         ) : preview ? (
           <div className="ad-placeholder" key={`${position.kind}-${position.number}`}>
             <span>DEVELOPMENT PREVIEW</span><strong>{label}</strong>
+            {position.coverage && <small>{position.coverage}</small>}
             <small>Vacant advertising position</small>
           </div>
         ) : null;
