@@ -32,9 +32,15 @@ Migration 011 enables `/activate` and `/admin/agreements`. An active administrat
 
 An invited customer must verify the invitation, set and confirm a password, and explicitly accept the current documents. The database checks the invitation's approved application and verified Auth identity, requires a password change and current document IDs, and atomically creates the customer profile and versioned acceptance records. Existing customer profiles are not changed. Document acceptance is separate from any recurring billing consent.
 
-If an invitation has expired or been consumed, request a recovery email on `/activate` and open the link in the same browser that requested it. Auth email delivery, rate limits, and the `/activate` redirect allow-list must be configured. Cross-origin Auth deployments must expose `X-Supabase-Api-Version` so the SDK can identify Auth errors. Public and anonymous Auth signup must remain disabled in the running service. The customer dashboard is not part of this step.
+If an invitation has expired or been consumed, request a recovery email on `/activate` and open the link in the same browser that requested it. Auth email delivery, rate limits, and the `/activate` redirect allow-list must be configured. Cross-origin Auth deployments must expose `X-Supabase-Api-Version` so the SDK can identify Auth errors. Public and anonymous Auth signup must remain disabled in the running service.
 
 An explicit pre-delivery email rate-limit failure may be retried if no Auth account exists. Sending or uncertain outcomes cannot be retried through the application because delivery and completion may be ambiguous; investigate them with the Auth and email operators. Do not manually reset an invitation while its original request might still execute.
+
+## Customer dashboard
+
+The customer dashboard requires migration 012. Apply it before enabling the dashboard; the application fails closed if its security RPC is unavailable. Active existing customers remain eligible, while invited customers must first complete activation. Private customer data and operations require an active customer profile and, when a verified MFA factor exists, an `aal2` session. Public records remain public.
+
+Customers can sign in at `/customer/login`, set up a TOTP authenticator in Profile and Security, and request a password recovery link at `/customer/recover`. Configure Auth email delivery, rate limits, and the `/customer/recover` redirect allow-list. Recovery uses PKCE: request and open the link in the same browser. Other enrolled factor types are not supported by this interface. The overview shows up to 50 recent records per list; content and billing management remain separate workflows.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

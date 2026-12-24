@@ -758,6 +758,9 @@ isOneToOne: false
               "id": string,"kind": string,"version": string
             }[]
                            },
+"customer_session_ready":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "expire_calendar_ad_subscriptions":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

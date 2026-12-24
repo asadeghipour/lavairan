@@ -11,6 +11,7 @@ async function AdvertiseContent() {
       <section className="application-card">
         <h1>Advertise With Us</h1>
         <p>Submit an application for review. An account is not created by this form.</p>
+        <p>Already have an active customer account? <a href="/customer/login">Customer sign in</a></p>
         <CustomerApplicationForm states={locations.states} categories={categories} />
       </section>
     </main>
