@@ -52,6 +52,91 @@ export const getLocations = cache(async () => {
 
 export type Locations = Awaited<ReturnType<typeof getLocations>>;
 
+export const getCategories = cache(async () => {
+  const { data, error } = await publicClient().from("categories")
+    .select("id, name, slug, description").order("sort_order").order("name");
+  if (error) throw new Error("Unable to load categories.", { cause: error });
+  return data;
+});
+
+export async function getCategory(slug: string) {
+  const { data, error } = await publicClient().from("categories")
+    .select("id, name, slug, description").eq("slug", slug).maybeSingle();
+  if (error) throw new Error("Unable to load category.", { cause: error });
+  return data;
+}
+
+export async function getDirectoryAds(
+  page: "directory" | "category",
+  categoryId: string | null,
+  regionId: string | null,
+  stateId: number | null,
+) {
+  const { data, error } = await publicClient().rpc("get_visible_ad_positions", {
+    p_page: page,
+    p_category_id: categoryId,
+    p_state_id: stateId,
+    p_region_id: regionId,
+  });
+  if (error) throw new Error("Unable to load directory advertising.", { cause: error });
+  return data;
+}
+
+export async function getCategoryListings(
+  categoryId: string,
+  locations: Locations,
+  regionId: string | null,
+  stateId: number | null,
+  cityId: string | null,
+) {
+  const supabase = publicClient();
+  const stateIds = regionId
+    ? locations.regionStates.filter((item) => item.region_id === regionId).map((item) => item.state_id)
+    : stateId !== null ? [stateId] : [];
+  if (regionId && !stateIds.length) throw new Error("The selected region has no states.");
+  const pageSize = 200;
+  const listings = [];
+
+  for (const cityFallback of stateIds.length && !cityId ? [false, true] : [false]) {
+    let offset = 0;
+    let total = 0;
+    do {
+      let query = supabase.from("business_listings")
+        .select(cityFallback
+          ? "id, tier, business_id, businesses!inner(id, name, description, website_url, phone, email, street_address, city_id, state_id, zip_code, content_status, business_categories!inner(category_id), cities!inner(state_id))"
+          : "id, tier, business_id, businesses!inner(id, name, description, website_url, phone, email, street_address, city_id, state_id, zip_code, content_status, business_categories!inner(category_id))",
+        { count: "exact" })
+        .eq("content_status", "published")
+        .eq("businesses.content_status", "published")
+        .eq("businesses.business_categories.category_id", categoryId)
+        .order("tier", { ascending: false })
+        .order("business_id");
+      if (cityId) {
+        query = query.eq("businesses.city_id", cityId);
+      } else if (cityFallback) {
+        query = query.is("businesses.state_id", null).in("businesses.cities.state_id", stateIds);
+      } else if (stateIds.length) {
+        query = query.in("businesses.state_id", stateIds);
+      }
+
+      const { data, error, count } = await query.range(offset, offset + pageSize - 1);
+      if (error) throw new Error("Unable to load business listings.", { cause: error });
+      if (count === null) throw new Error("Unable to determine the number of business listings.");
+      if (!data.length && offset < count) throw new Error("Business listing pagination stopped before all results were loaded.");
+      listings.push(...data);
+      offset += data.length;
+      total = count;
+    } while (offset < total);
+  }
+
+  return listings.sort((a, b) => {
+    if (a.tier !== b.tier) return a.tier === "premium" ? -1 : 1;
+    return a.business_id < b.business_id ? -1 : a.business_id > b.business_id ? 1 : 0;
+  });
+}
+
+export type CategoryListing = Awaited<ReturnType<typeof getCategoryListings>>[number];
+
 export async function getHomeData(regionId: string | null, stateId: number | null) {
   const supabase = publicClient();
   const today = new Intl.DateTimeFormat("en-CA", {

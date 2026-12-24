@@ -1,17 +1,8 @@
 import type { Database } from "@/types/database.types";
+import { safeWebUrl } from "@/lib/safe-web-url";
 
 type Ad = Database["public"]["Functions"]["get_visible_ad_positions"]["Returns"][number];
-type Position = { kind: "top_banner" | "left_sidebar" | "right_sidebar"; number: number };
-
-function safeWebUrl(value: string | null): string | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
+type Position = { kind: "top_banner" | "left_sidebar" | "right_sidebar"; number: number; label?: string };
 
 export function Advertising({
   ads,
@@ -34,9 +25,9 @@ export function Advertising({
   return (
     <div className={className} aria-label="Advertising">
       {slots.map(({ position, ad }) => {
-        const label = position.kind === "top_banner"
+        const label = position.label ?? (position.kind === "top_banner"
           ? `${position.number <= 2 ? "Fixed" : "Rotating"} top banner ${position.number <= 2 ? position.number : position.number - 2}`
-          : `${position.kind === "left_sidebar" ? "Left" : "Right"} sidebar ${position.number}`;
+          : `${position.kind === "left_sidebar" ? "Left" : "Right"} sidebar ${position.number}`);
         const link = safeWebUrl(ad?.landing_url ?? null);
         const image = safeWebUrl(ad?.image_url ?? null);
         return ad && link ? (
