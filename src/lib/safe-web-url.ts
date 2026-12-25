@@ -15,3 +15,18 @@ export function businessWebsiteUrl(value: string | null): string | null {
   if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return safeWebUrl(trimmed);
   return safeWebUrl(`https://${trimmed}`);
 }
+
+export function businessLogoUrl(value: string | null): string | null {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const safe = safeWebUrl(value);
+  if (!supabaseUrl || !safe) return null;
+  try {
+    const base = new URL(supabaseUrl);
+    const logo = new URL(safe);
+    const publicBucketPath = "/storage/v1/object/public/business-logos/";
+    return logo.origin === base.origin && !logo.username && !logo.password &&
+      logo.pathname.startsWith(publicBucketPath) ? logo.href : null;
+  } catch {
+    return null;
+  }
+}

@@ -52,7 +52,10 @@ async function CustomerContent() {
       </div>
       <p>Showing up to 50 of your most recent records in each list.</p>
       <section className="application-card">
-        <h2>My Businesses</h2>
+        <div className="section-heading">
+          <h2>My Businesses</h2>
+          <a className="text-link" href="/customer/businesses">Manage businesses →</a>
+        </div>
         {businesses.data?.length ? <ul>{businesses.data.map((item) => <li key={item.id}>{item.name} — {item.content_status}</li>)}</ul> : <p>No businesses found.</p>}
       </section>
       <section className="application-card">

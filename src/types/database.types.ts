@@ -807,6 +807,9 @@ isOneToOne: false
 "review_customer_application":
 { Args: { "p_application_id": string,"p_decision": string,"p_reason": string }; Returns: undefined
                            },
+"save_customer_business":
+{ Args: { "p_business_id": string,"p_category_ids": (string)[],"p_city_id": string,"p_description": string,"p_email": string,"p_name": string,"p_phone": string,"p_publish": boolean,"p_state_id": number,"p_street_address": string,"p_website_url": string,"p_zip_code": string }; Returns: string
+                           },
 "set_ad_auto_renewal":
 { Args: { "p_amount_cents"?: number,"p_consent_version"?: string,"p_enabled": boolean,"p_subscription_id": string }; Returns: undefined
                            },

@@ -1,5 +1,6 @@
+import Image from "next/image";
 import type { CategoryListing, Locations } from "@/lib/supabase/public-data";
-import { businessWebsiteUrl } from "@/lib/safe-web-url";
+import { businessLogoUrl, businessWebsiteUrl } from "@/lib/safe-web-url";
 
 export function BusinessListings({ listings, locations }: {
   listings: CategoryListing[];
@@ -17,8 +18,11 @@ export function BusinessListings({ listings, locations }: {
           const state = locations.states.find((item) => item.id === (business.state_id ?? city?.state_id));
           const locality = [city?.name, state?.name, business.zip_code].filter(Boolean).join(", ");
           const website = businessWebsiteUrl(business.website_url);
+          const logo = businessLogoUrl(business.logo_url);
           return (
             <li className="business-card" key={id}>
+              {logo && <Image className="business-logo" src={logo} alt={`${business.name} logo`}
+                width={72} height={72} unoptimized referrerPolicy="no-referrer" />}
               <div className="business-heading">
                 <h3>{business.name}</h3>
                 {tier === "premium" && <span className="premium-badge">Premium</span>}

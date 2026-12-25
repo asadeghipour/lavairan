@@ -112,8 +112,8 @@ export async function getCategoryListings(
     do {
       let query = supabase.from("business_listings")
         .select(cityFallback
-          ? "id, tier, business_id, businesses!inner(id, name, description, website_url, phone, email, street_address, city_id, state_id, zip_code, content_status, business_categories!inner(category_id), cities!inner(state_id))"
-          : "id, tier, business_id, businesses!inner(id, name, description, website_url, phone, email, street_address, city_id, state_id, zip_code, content_status, business_categories!inner(category_id))",
+          ? "id, tier, business_id, businesses!inner(id, name, description, website_url, phone, email, street_address, city_id, state_id, zip_code, logo_url, content_status, business_categories!inner(category_id), cities!inner(state_id))"
+          : "id, tier, business_id, businesses!inner(id, name, description, website_url, phone, email, street_address, city_id, state_id, zip_code, logo_url, content_status, business_categories!inner(category_id))",
         { count: "exact" })
         .eq("content_status", "published")
         .eq("businesses.content_status", "published")
