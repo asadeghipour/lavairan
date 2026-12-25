@@ -1,0 +1,317 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
+import type { Database } from "@/types/database.types";
+import { advertisementImageUrl } from "@/lib/advertisement-image-url";
+import { customerAdOptionLabel, type CustomerAdOption } from "@/lib/customer-advertising";
+import { saveCustomerAd, setCustomerAdStatus, type AdSaveState } from "@/app/customer/advertisements/actions";
+
+type Advertisement = Database["public"]["Tables"]["advertisements"]["Row"];
+type Reservation = Pick<Database["public"]["Tables"]["ad_reservations"]["Row"],
+  "id" | "plan_id" | "page" | "position_type" | "strategy" | "ad_size" | "coverage" |
+  "status" | "hold_expires_at" | "starts_at" | "expires_at" | "created_at">;
+type Region = { id: string; name: string };
+type State = { id: number; name: string };
+type Category = { id: string; name: string };
+
+function formOptionId(option: CustomerAdOption) {
+  return `${option.positionId}:${option.planId}:${option.targetCoverage}`;
+}
+
+function findInitialOption(
+  ad: Advertisement | undefined,
+  reservation: Reservation | null,
+  options: CustomerAdOption[],
+) {
+  if (reservation) {
+    const fromReservation = options.find((option) => option.planId === reservation.plan_id &&
+      option.page === reservation.page && option.positionType === reservation.position_type &&
+      option.strategy === reservation.strategy && option.adSize === reservation.ad_size &&
+      option.targetCoverage === reservation.coverage);
+    if (fromReservation) return formOptionId(fromReservation);
+  }
+  if (ad) {
+    const coverage = ad.is_nationwide ? "nationwide"
+      : ad.region_id ? "regional" : ad.state_id !== null ? "state" : null;
+    const matching = options.find((option) => option.page === ad.placement_type &&
+      option.adSize === ad.ad_size && option.strategy === ad.rotation_strategy &&
+      option.targetCoverage === coverage);
+    if (matching) return formOptionId(matching);
+    return "";
+  }
+  return options[0] ? formOptionId(options[0]) : "";
+}
+
+function formatPrice(cents: number) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
+}
+
+function SubmitButtons({ isEditing, canReserve }: { isEditing: boolean; canReserve: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <div className="customer-ad-buttons">
+      <button name="intent" value="save" disabled={pending}>
+        {pending ? "Saving…" : isEditing ? "Save changes" : "Save draft"}
+      </button>
+      <button className="customer-ad-reserve" name="intent" value="reserve" disabled={pending || !canReserve}>
+        {pending ? "Saving…" : "Save and hold placement"}
+      </button>
+    </div>
+  );
+}
+
+function PreviewSlot({
+  title,
+  content,
+  landingUrl,
+  imageUrl,
+}: {
+  title: string;
+  content: string;
+  landingUrl: string;
+  imageUrl: string | null;
+}) {
+  return (
+    <div className="customer-ad-preview-creative">
+      <span className="ad-disclosure">Advertisement preview</span>
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imageUrl} alt="" referrerPolicy="no-referrer" />
+      ) : (
+        <div className="customer-ad-preview-copy">
+          <strong>{title || "Your advertisement title"}</strong>
+          <span>{content || "Your advertisement description"}</span>
+        </div>
+      )}
+      <small>{landingUrl || "Your website link"}</small>
+    </div>
+  );
+}
+
+export function CustomerAdvertisementForm({
+  ad,
+  options,
+  regions,
+  states,
+  categories,
+  reservation,
+  canPause = false,
+  canResume = false,
+}: {
+  ad?: Advertisement;
+  options: CustomerAdOption[];
+  regions: Region[];
+  states: State[];
+  categories: Category[];
+  reservation?: Reservation | null;
+  canPause?: boolean;
+  canResume?: boolean;
+}) {
+  const [state, action] = useActionState<AdSaveState, FormData>(saveCustomerAd, {
+    success: false,
+    message: "",
+  });
+  const [optionId, setOptionId] = useState(() => findInitialOption(ad, reservation ?? null, options));
+  const selectedOption = options.find((option) => formOptionId(option) === optionId) ?? null;
+  const [cadence, setCadence] = useState<"monthly" | "annual">("monthly");
+  const [regionId, setRegionId] = useState(ad?.region_id ?? "");
+  const [stateId, setStateId] = useState(ad?.state_id === null || ad?.state_id === undefined ? "" : String(ad.state_id));
+  const [categoryId, setCategoryId] = useState(ad?.category_id ?? "");
+  const [title, setTitle] = useState(ad?.title ?? "");
+  const [content, setContent] = useState(ad?.content ?? "");
+  const [landingUrl, setLandingUrl] = useState(ad?.landing_url ?? "");
+  const [imageUrl, setImageUrl] = useState(() => advertisementImageUrl(ad?.image_url ?? null));
+
+  useEffect(() => {
+    if (imageUrl?.startsWith("blob:")) return () => URL.revokeObjectURL(imageUrl);
+  }, [imageUrl]);
+
+  const suspended = ad?.content_status === "suspended";
+  const canReserve = Boolean(selectedOption);
+  const previewPage = selectedOption?.page ?? reservation?.page ?? ad?.placement_type ?? null;
+  const previewPosition = selectedOption?.positionType ?? reservation?.position_type ?? null;
+  const previewStrategy = selectedOption?.strategy ?? reservation?.strategy ?? ad?.rotation_strategy ?? null;
+  const previewPlacementAvailable = previewPage !== null && previewPosition !== null;
+
+  function changeOption(value: string) {
+    setOptionId(value);
+    const next = options.find((option) => formOptionId(option) === value);
+    if (!next) return;
+    setCadence("monthly");
+    if (next.targetCoverage !== "regional") setRegionId("");
+    if (next.targetCoverage !== "state") setStateId("");
+    if (next.page !== "category") setCategoryId("");
+  }
+
+  function updateImage(file: File | undefined) {
+    if (!file) return;
+    setImageUrl(URL.createObjectURL(file));
+  }
+
+  return (
+    <>
+      <form className="application-form customer-ad-form" action={action}>
+        {ad && <input type="hidden" name="adId" value={ad.id} />}
+        <fieldset disabled={suspended}>
+          <label>
+            Advertisement title
+            <input name="title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} required />
+          </label>
+          <label>
+            Advertisement description
+            <textarea name="content" value={content} onChange={(event) => setContent(event.target.value)}
+              maxLength={5000} rows={4} />
+            <span>Up to 5,000 characters.</span>
+          </label>
+          <label>
+            Website link
+            <input name="landingUrl" type="url" value={landingUrl}
+              onChange={(event) => setLandingUrl(event.target.value)} maxLength={2048} required />
+            <span>Advertisements link directly to this website.</span>
+          </label>
+          <label>
+            Advertisement image
+            <input name="adImage" type="file" accept="image/png,image/jpeg"
+              onChange={(event) => updateImage(event.target.files?.[0])} />
+            <span>PNG or JPEG, up to 700 KB, 4,096 pixels per side and 12 megapixels. No slot-specific pixel dimensions are configured.</span>
+          </label>
+
+          <label>
+            Placement and coverage
+            <select name="optionId" value={optionId} onChange={(event) => changeOption(event.target.value)}
+              required={!ad}>
+              {ad && <option value="">Keep current placement (creative edits only)</option>}
+              {options.map((option) => (
+                <option key={option.id} value={formOptionId(option)}>{customerAdOptionLabel(option)}</option>
+              ))}
+            </select>
+            <span>Only enabled positions with current configured prices appear here.</span>
+          </label>
+
+          {selectedOption && (
+            <>
+              {selectedOption.targetCoverage === "regional" && (
+                <label>
+                  Region
+                  <select name="regionId" value={regionId} onChange={(event) => setRegionId(event.target.value)} required>
+                    <option value="">Select a region</option>
+                    {regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
+                  </select>
+                </label>
+              )}
+              {selectedOption.targetCoverage === "state" && (
+                <label>
+                  State
+                  <select name="stateId" value={stateId} onChange={(event) => setStateId(event.target.value)} required>
+                    <option value="">Select a state</option>
+                    {states.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </select>
+                </label>
+              )}
+              {selectedOption.page === "category" && (
+                <label>
+                  Category
+                  <select name="categoryId" value={categoryId}
+                    onChange={(event) => setCategoryId(event.target.value)} required>
+                    <option value="">Select a category</option>
+                    {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                  </select>
+                </label>
+              )}
+              <div className="customer-ad-pricing">
+                <strong>Configured price</strong>
+                <p>Enabled positions in this layout: {selectedOption.positionNumbers.map((number) => `#${number}`).join(", ")}</p>
+                <p>Reservation checks live capacity and assigns an eligible position.</p>
+                {selectedOption.billingModel === "calendar_month" ? (
+                  <>
+                    <p>Monthly: {formatPrice(selectedOption.priceCents)}</p>
+                    <p>Annual: {selectedOption.annualPriceCents === null
+                      ? "Not configured"
+                      : formatPrice(selectedOption.annualPriceCents)}</p>
+                    <label>
+                      Billing option
+                      <select name="cadence" value={cadence} onChange={(event) =>
+                        setCadence(event.target.value === "annual" ? "annual" : "monthly")}>
+                        <option value="monthly">Monthly — {formatPrice(selectedOption.priceCents)}</option>
+                        {selectedOption.annualPriceCents !== null &&
+                          <option value="annual">Annual — {formatPrice(selectedOption.annualPriceCents)}</option>}
+                      </select>
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <p>{formatPrice(selectedOption.priceCents)} for {selectedOption.billingPeriod} days</p>
+                    <input type="hidden" name="cadence" value="fixed" />
+                  </>
+                )}
+              </div>
+            </>
+          )}
+
+          <div className="customer-ad-preview">
+            <div className="customer-ad-preview-heading">
+              <strong>Placement preview</strong>
+              <span>Illustrative only — not published and no payment has been made.</span>
+            </div>
+            <div className="customer-ad-preview-site">
+              <div className="customer-ad-preview-site-header">LavaIran · {previewPage ?? "Website"}</div>
+              <div className="customer-ad-preview-site-body">
+                {previewPosition === "top_banner" ? (
+                  <PreviewSlot title={title} content={content} landingUrl={landingUrl} imageUrl={imageUrl} />
+                ) : <div className="customer-ad-preview-placeholder">Top banner area</div>}
+                <div className="customer-ad-preview-content">
+                  <span>Page content</span>
+                  <span>Example content area</span>
+                </div>
+                <aside className={`customer-ad-preview-sidebar ${previewPosition === "left_sidebar" ? "is-selected" : ""}`}>
+                  {previewPosition === "left_sidebar"
+                    ? <PreviewSlot title={title} content={content} landingUrl={landingUrl} imageUrl={imageUrl} />
+                    : "Left sidebar"}
+                </aside>
+                <aside className={`customer-ad-preview-sidebar ${previewPosition === "right_sidebar" ? "is-selected" : ""}`}>
+                  {previewPosition === "right_sidebar"
+                    ? <PreviewSlot title={title} content={content} landingUrl={landingUrl} imageUrl={imageUrl} />
+                    : "Right sidebar"}
+                </aside>
+              </div>
+              {previewStrategy === "rotating" &&
+                <div className="customer-ad-rotation-note">Rotates every 10 seconds · Up to 3 advertisers per rotating slot</div>}
+              {!previewPlacementAvailable &&
+                <p className="customer-ad-preview-empty">Choose an enabled, priced placement to preview its location.</p>}
+            </div>
+          </div>
+
+          {state.message && (
+            <p className={state.success ? "application-message" : "application-error"} role="status" aria-live="polite">
+              {state.message}
+            </p>
+          )}
+          <p className="customer-ad-reservation-note">
+            Holding a placement creates only a temporary unpaid reservation. No payment is processed and unpaid ads remain unpublished.
+          </p>
+          <SubmitButtons isEditing={Boolean(ad)} canReserve={canReserve} />
+        </fieldset>
+      </form>
+
+      {ad && !suspended && (canPause || canResume) && (
+        <div className="customer-ad-status-actions">
+          {canPause && (
+            <form action={setCustomerAdStatus}>
+              <input type="hidden" name="adId" value={ad.id} />
+              <input type="hidden" name="status" value="draft" />
+              <button>Pause advertisement</button>
+            </form>
+          )}
+          {canResume && (
+            <form action={setCustomerAdStatus}>
+              <input type="hidden" name="adId" value={ad.id} />
+              <input type="hidden" name="status" value="published" />
+              <button>Resume advertisement</button>
+            </form>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

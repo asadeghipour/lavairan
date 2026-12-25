@@ -3,7 +3,9 @@ import type { Database } from "@/types/database.types";
 export type CustomerDatabase = Omit<Database, "public"> & {
   public: Omit<Database["public"], "Functions"> & {
     Functions: Omit<Database["public"]["Functions"],
-      "customer_session_ready" | "save_customer_business" | "save_customer_event"> & {
+      "customer_session_ready" | "save_customer_business" | "save_customer_event" |
+      "save_customer_ad" | "set_customer_ad_status" | "attach_customer_ad_image" |
+      "get_customer_ad_annual_price"> & {
       customer_session_ready: { Args: Record<PropertyKey, never>; Returns: boolean };
       save_customer_business: {
         Args: {
@@ -42,6 +44,36 @@ export type CustomerDatabase = Omit<Database, "public"> & {
           p_publish: boolean;
         };
         Returns: string;
+      };
+      save_customer_ad: {
+        Args: {
+          p_ad_id: string | null;
+          p_title: string;
+          p_content: string | null;
+          p_landing_url: string;
+          p_position_id: number | null;
+          p_plan_id: string | null;
+          p_target_coverage: string | null;
+          p_region_id: string | null;
+          p_state_id: number | null;
+          p_category_id: string | null;
+        };
+        Returns: string;
+      };
+      set_customer_ad_status: {
+        Args: {
+          p_ad_id: string;
+          p_status: Database["public"]["Enums"]["content_status"];
+        };
+        Returns: string;
+      };
+      attach_customer_ad_image: {
+        Args: { p_ad_id: string };
+        Returns: string;
+      };
+      get_customer_ad_annual_price: {
+        Args: { p_plan_id: string };
+        Returns: number | null;
       };
     };
   };

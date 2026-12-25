@@ -744,6 +744,9 @@ isOneToOne: false
             "activate_invited_customer":
 { Args: { "p_agreed": boolean,"p_customer_agreement": string,"p_privacy_policy": string,"p_terms_of_service": string }; Returns: undefined
                            },
+"attach_customer_ad_image":
+{ Args: { "p_ad_id": string }; Returns: string
+                           },
 "cancel_ad_reservation":
 { Args: { "p_reservation_id": string }; Returns: undefined
                            },
@@ -778,6 +781,9 @@ isOneToOne: false
 "get_current_admin":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"get_customer_ad_annual_price":
+{ Args: { "p_plan_id": string }; Returns: number
+                           },
 "get_visible_ad_positions":
 { Args: { "p_category_id": string,"p_page": string,"p_region_id"?: string,"p_state_id": number }; Returns: {
               "ad_id": string,"content": string,"image_url": string,"landing_url": string,"position_id": number,"position_number": number,"position_type": string,"title": string
@@ -807,6 +813,9 @@ isOneToOne: false
 "review_customer_application":
 { Args: { "p_application_id": string,"p_decision": string,"p_reason": string }; Returns: undefined
                            },
+"save_customer_ad":
+{ Args: { "p_ad_id": string,"p_category_id": string,"p_content": string,"p_landing_url": string,"p_plan_id": string,"p_position_id": number,"p_region_id": string,"p_state_id": number,"p_target_coverage": string,"p_title": string }; Returns: string
+                           },
 "save_customer_business":
 { Args: { "p_business_id": string,"p_category_ids": (string)[],"p_city_id": string,"p_description": string,"p_email": string,"p_name": string,"p_phone": string,"p_publish": boolean,"p_state_id": number,"p_street_address": string,"p_website_url": string,"p_zip_code": string }; Returns: string
                            },
@@ -815,6 +824,9 @@ isOneToOne: false
                            },
 "set_ad_auto_renewal":
 { Args: { "p_amount_cents"?: number,"p_consent_version"?: string,"p_enabled": boolean,"p_subscription_id": string }; Returns: undefined
+                           },
+"set_customer_ad_status":
+{ Args: { "p_ad_id": string,"p_status": Database["public"]['Enums']["content_status"] }; Returns: string
                            },
 "start_calendar_ad_subscription":
 { Args: { "p_ad_id": string,"p_cadence": string,"p_plan_id": string,"p_position_type": string }; Returns: string
