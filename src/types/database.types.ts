@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
 
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "ad_annual_discount": {
                   Row: {
@@ -33,6 +51,46 @@ export type Database = {
                   Relationships: [
 
                   ]
+                },"ad_payment_attempts": {
+                  Row: {
+                    "amount_cents": number,"card_brand": string | null,"card_last_four": string | null,"checkout_token": string | null,"completed_at": string | null,"created_at": string,"currency": string,"customer_ip": unknown,"failure_code": string | null,"id": string,"idempotency_key": string,"invoice_number": string,"operation": string,"owner_id": string,"provider": string,"provider_status": string | null,"provider_transaction_id": string | null,"purchase_id": string,"secret_token": string | null,"session_expires_at": string | null,"status": string,"subscription_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"card_brand"?: string | null,"card_last_four"?: string | null,"checkout_token"?: string | null,"completed_at"?: string | null,"created_at"?: string,"currency": string,"customer_ip"?: unknown,"failure_code"?: string | null,"id"?: string,"idempotency_key": string,"invoice_number": string,"operation": string,"owner_id": string,"provider": string,"provider_status"?: string | null,"provider_transaction_id"?: string | null,"purchase_id": string,"secret_token"?: string | null,"session_expires_at"?: string | null,"status": string,"subscription_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"card_brand"?: string | null,"card_last_four"?: string | null,"checkout_token"?: string | null,"completed_at"?: string | null,"created_at"?: string,"currency"?: string,"customer_ip"?: unknown,"failure_code"?: string | null,"id"?: string,"idempotency_key"?: string,"invoice_number"?: string,"operation"?: string,"owner_id"?: string,"provider"?: string,"provider_status"?: string | null,"provider_transaction_id"?: string | null,"purchase_id"?: string,"secret_token"?: string | null,"session_expires_at"?: string | null,"status"?: string,"subscription_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_payment_attempts_purchase_id_fkey"
+      columns: ["purchase_id"]
+isOneToOne: true
+      referencedRelation: "ad_purchases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_payment_attempts_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "ad_subscriptions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ad_payment_methods": {
+                  Row: {
+                    "card_brand": string | null,"card_last_four": string | null,"card_token": string,"customer_code": string | null,"customer_ip": unknown,"owner_id": string,"provider": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "card_brand"?: string | null,"card_last_four"?: string | null,"card_token": string,"customer_code"?: string | null,"customer_ip": unknown,"owner_id": string,"provider": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "card_brand"?: string | null,"card_last_four"?: string | null,"card_token"?: string,"customer_code"?: string | null,"customer_ip"?: unknown,"owner_id"?: string,"provider"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"ad_payment_reconciliation": {
                   Row: {
                     "created_at": string,"idempotency_key": string,"payment_intent_id": string,"purchase_id": string,"resolved_at": string | null
@@ -52,6 +110,20 @@ isOneToOne: true
       referencedRelation: "ad_purchases"
       referencedColumns: ["id"]
     }
+                  ]
+                },"ad_payment_webhook_events": {
+                  Row: {
+                    "event_id": string,"event_type": string,"id": string,"outcome": string,"provider": string,"received_at": string,"transaction_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event_id": string,"event_type": string,"id"?: string,"outcome": string,"provider": string,"received_at"?: string,"transaction_id"?: string | null
+                  }
+                  Update: {
+                    "event_id"?: string,"event_type"?: string,"id"?: string,"outcome"?: string,"provider"?: string,"received_at"?: string,"transaction_id"?: string | null
+                  }
+                  Relationships: [
+
                   ]
                 },"ad_positions": {
                   Row: {
@@ -767,6 +839,9 @@ isOneToOne: false
 "expire_calendar_ad_subscriptions":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"finalize_ad_payment":
+{ Args: { "p_amount_cents": number,"p_attempt_id": string,"p_card_brand": string,"p_card_last_four": string,"p_card_token": string,"p_currency": string,"p_customer_code": string,"p_invoice_number": string,"p_transaction_id": string,"p_transaction_status": string,"p_transaction_type": string }; Returns: Json
+                           },
 "get_active_subscription_for_ad":
 { Args: { "p_ad_id": string }; Returns: {
               "base_price_cents": number,"expires_at": string,"is_active": boolean,"owner_id": string,"payment_verified": boolean,"purchase_id": string
@@ -783,6 +858,16 @@ isOneToOne: false
                            },
 "get_customer_ad_annual_price":
 { Args: { "p_plan_id": string }; Returns: number
+                           },
+"get_customer_payment_history":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "advertisement_title": string,"amount_cents": number,"attempt_id": string,"billing_period": string,"card_brand": string,"card_last_four": string,"completed_at": string,"created_at": string,"currency": string,"expires_at": string,"failure_code": string,"purchase_id": string,"starts_at": string,"status": string,"transaction_id": string
+            }[]
+                           },
+"get_due_ad_renewals":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "purchase_id": string,"subscription_id": string
+            }[]
                            },
 "get_visible_ad_positions":
 { Args: { "p_category_id": string,"p_page": string,"p_region_id"?: string,"p_state_id": number }; Returns: {
@@ -833,6 +918,9 @@ isOneToOne: false
                            },
 "start_customer_invitation":
 { Args: { "p_application_id": string }; Returns: Json
+                           },
+"stop_ad_auto_renewal":
+{ Args: { "p_subscription_id": string }; Returns: undefined
                            },
 "submit_customer_application":
 { Args: { "p_business_name": string,"p_category_id": string,"p_city": string,"p_description": string,"p_email": string,"p_full_name": string,"p_phone": string,"p_state_id": number,"p_website": string }; Returns: undefined
@@ -968,7 +1056,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+
+          }
+        },"public": {
           Enums: {
             "account_status": ["active", "suspended", "deleted"],"ad_placement_type": ["homepage", "directory", "category", "events"],"ad_rotation_strategy": ["fixed", "rotating"],"ad_size": ["small", "medium", "large"],"content_status": ["draft", "published", "suspended"],"deletion_state": ["requested", "confirmed", "processing", "completed"],"listing_tier": ["free", "premium"],"user_role": ["customer", "administrator"]
           }

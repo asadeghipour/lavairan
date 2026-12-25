@@ -5,7 +5,7 @@ export type CustomerDatabase = Omit<Database, "public"> & {
     Functions: Omit<Database["public"]["Functions"],
       "customer_session_ready" | "save_customer_business" | "save_customer_event" |
       "save_customer_ad" | "set_customer_ad_status" | "attach_customer_ad_image" |
-      "get_customer_ad_annual_price"> & {
+      "get_customer_ad_annual_price" | "get_customer_payment_history"> & {
       customer_session_ready: { Args: Record<PropertyKey, never>; Returns: boolean };
       save_customer_business: {
         Args: {
@@ -74,6 +74,26 @@ export type CustomerDatabase = Omit<Database, "public"> & {
       get_customer_ad_annual_price: {
         Args: { p_plan_id: string };
         Returns: number | null;
+      };
+      get_customer_payment_history: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          attempt_id: string;
+          purchase_id: string;
+          advertisement_title: string;
+          status: string;
+          amount_cents: number;
+          currency: string;
+          billing_period: string | null;
+          starts_at: string;
+          expires_at: string | null;
+          transaction_id: string | null;
+          card_brand: string | null;
+          card_last_four: string | null;
+          failure_code: string | null;
+          created_at: string;
+          completed_at: string | null;
+        }[];
       };
     };
   };

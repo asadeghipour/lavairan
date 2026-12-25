@@ -5,11 +5,13 @@ import { validatePngJpegImage } from "@/lib/image-validation";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
 import type { CustomerDatabase } from "@/lib/supabase/customer-database";
+import { isPaymentConfigured } from "@/lib/payments/configuration";
 
 export type AdSaveState = {
   message: string;
   success: boolean;
   adId?: string;
+  purchaseId?: string;
 };
 
 type SelectedOption = {
@@ -130,6 +132,9 @@ export async function saveCustomerAd(
   if (intent === "reserve" && !option) {
     return { success: false, message: "Choose a currently configured placement before requesting a hold." };
   }
+  if (intent === "reserve" && !isPaymentConfigured()) {
+    return { success: false, message: "Secure payment checkout is not configured. Save a draft and try again later." };
+  }
 
   let reservationPlan: { billing_model: string; position_type: string } | null = null;
   let cadence: string | null = null;
@@ -206,25 +211,40 @@ export async function saveCustomerAd(
       return { success: true, adId: savedId, message };
     }
     let holdError: { code?: string } | null = null;
+    let purchaseId: string | null = null;
     if (reservationPlan.billing_model === "calendar_month") {
       if (cadence !== "monthly" && cadence !== "annual") {
         revalidateAdvertisingPages();
         return { success: true, adId: savedId, message: "Draft saved. Choose a valid billing option before requesting a placement hold." };
       }
-      const { error } = await supabase.rpc("start_calendar_ad_subscription", {
+      const { data: subscriptionId, error } = await supabase.rpc("start_calendar_ad_subscription", {
         p_ad_id: savedId,
         p_plan_id: option.planId,
         p_position_type: reservationPlan.position_type,
         p_cadence: cadence,
       });
       holdError = error;
+      if (!error && subscriptionId) {
+        const period = await supabase.from("ad_subscription_periods").select("purchase_id")
+          .eq("subscription_id", subscriptionId).eq("period_number", 1).maybeSingle();
+        if (period.error) {
+          revalidateAdvertisingPages();
+          return {
+            success: true,
+            adId: savedId,
+            message: "Placement held, but its payment details could not be loaded. Refresh before continuing.",
+          };
+        }
+        purchaseId = period.data?.purchase_id ?? null;
+      }
     } else if (reservationPlan.billing_model === "fixed_days") {
-      const { error } = await supabase.rpc("reserve_ad_position", {
+      const { data, error } = await supabase.rpc("reserve_ad_position", {
         p_ad_id: savedId,
         p_plan_id: option.planId,
         p_position_type: reservationPlan.position_type,
       });
       holdError = error;
+      purchaseId = data;
     } else {
       revalidateAdvertisingPages();
       return { success: true, adId: savedId, message: "Draft saved. This configured billing model is not supported for customer checkout." };
@@ -237,7 +257,21 @@ export async function saveCustomerAd(
         message: `${message} The placement was not held: ${databaseMessage(holdError.code)}`,
       };
     }
-    message = "Draft saved and placement temporarily held. No payment was taken and the advertisement remains unpublished.";
+    if (!purchaseId) {
+      revalidateAdvertisingPages();
+      return {
+        success: true,
+        adId: savedId,
+        message: "Draft saved and placement temporarily held, but its payment details are unavailable. Refresh before continuing.",
+      };
+    }
+    revalidateAdvertisingPages();
+    return {
+      success: true,
+      adId: savedId,
+      purchaseId,
+      message: "Placement temporarily held. Review the exact price and renewal terms before secure checkout.",
+    };
   }
 
   revalidateAdvertisingPages();

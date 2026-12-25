@@ -6,6 +6,8 @@ import type { Database } from "@/types/database.types";
 import { advertisementImageUrl } from "@/lib/advertisement-image-url";
 import { customerAdOptionLabel, type CustomerAdOption } from "@/lib/customer-advertising";
 import { saveCustomerAd, setCustomerAdStatus, type AdSaveState } from "@/app/customer/advertisements/actions";
+import { CustomerAdCheckout } from "@/components/customer-ad-checkout";
+import type { PaymentCurrency } from "@/lib/payments/contracts";
 
 type Advertisement = Database["public"]["Tables"]["advertisements"]["Row"];
 type Reservation = Pick<Database["public"]["Tables"]["ad_reservations"]["Row"],
@@ -43,8 +45,10 @@ function findInitialOption(
   return options[0] ? formOptionId(options[0]) : "";
 }
 
-function formatPrice(cents: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
+function formatPrice(cents: number, currency: PaymentCurrency | null) {
+  return currency
+    ? new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100)
+    : "Currency not configured";
 }
 
 function SubmitButtons({ isEditing, canReserve }: { isEditing: boolean; canReserve: boolean }) {
@@ -98,6 +102,8 @@ export function CustomerAdvertisementForm({
   reservation,
   canPause = false,
   canResume = false,
+  paymentConfigured,
+  displayCurrency,
 }: {
   ad?: Advertisement;
   options: CustomerAdOption[];
@@ -107,6 +113,8 @@ export function CustomerAdvertisementForm({
   reservation?: Reservation | null;
   canPause?: boolean;
   canResume?: boolean;
+  paymentConfigured: boolean;
+  displayCurrency: PaymentCurrency | null;
 }) {
   const [state, action] = useActionState<AdSaveState, FormData>(saveCustomerAd, {
     success: false,
@@ -128,7 +136,7 @@ export function CustomerAdvertisementForm({
   }, [imageUrl]);
 
   const suspended = ad?.content_status === "suspended";
-  const canReserve = Boolean(selectedOption);
+  const canReserve = Boolean(selectedOption) && paymentConfigured;
   const previewPage = selectedOption?.page ?? reservation?.page ?? ad?.placement_type ?? null;
   const previewPosition = selectedOption?.positionType ?? reservation?.position_type ?? null;
   const previewStrategy = selectedOption?.strategy ?? reservation?.strategy ?? ad?.rotation_strategy ?? null;
@@ -225,23 +233,23 @@ export function CustomerAdvertisementForm({
                 <p>Reservation checks live capacity and assigns an eligible position.</p>
                 {selectedOption.billingModel === "calendar_month" ? (
                   <>
-                    <p>Monthly: {formatPrice(selectedOption.priceCents)}</p>
+                    <p>Monthly: {formatPrice(selectedOption.priceCents, displayCurrency)}</p>
                     <p>Annual: {selectedOption.annualPriceCents === null
                       ? "Not configured"
-                      : formatPrice(selectedOption.annualPriceCents)}</p>
+                      : formatPrice(selectedOption.annualPriceCents, displayCurrency)}</p>
                     <label>
                       Billing option
                       <select name="cadence" value={cadence} onChange={(event) =>
                         setCadence(event.target.value === "annual" ? "annual" : "monthly")}>
-                        <option value="monthly">Monthly — {formatPrice(selectedOption.priceCents)}</option>
+                        <option value="monthly">Monthly — {formatPrice(selectedOption.priceCents, displayCurrency)}</option>
                         {selectedOption.annualPriceCents !== null &&
-                          <option value="annual">Annual — {formatPrice(selectedOption.annualPriceCents)}</option>}
+                          <option value="annual">Annual — {formatPrice(selectedOption.annualPriceCents, displayCurrency)}</option>}
                       </select>
                     </label>
                   </>
                 ) : (
                   <>
-                    <p>{formatPrice(selectedOption.priceCents)} for {selectedOption.billingPeriod} days</p>
+                    <p>{formatPrice(selectedOption.priceCents, displayCurrency)} for {selectedOption.billingPeriod} days</p>
                     <input type="hidden" name="cadence" value="fixed" />
                   </>
                 )}
@@ -288,11 +296,19 @@ export function CustomerAdvertisementForm({
             </p>
           )}
           <p className="customer-ad-reservation-note">
-            Holding a placement creates only a temporary unpaid reservation. No payment is processed and unpaid ads remain unpublished.
+            A placement hold is temporary and unpaid. It remains unpublished until payment is verified by the server.
           </p>
+          {!paymentConfigured && (
+            <p className="customer-ad-unavailable" role="status">
+              Secure checkout is disabled until Helcim is fully configured with server-side credentials and currency.
+            </p>
+          )}
           <SubmitButtons isEditing={Boolean(ad)} canReserve={canReserve} />
         </fieldset>
       </form>
+
+      {state.purchaseId && <CustomerAdCheckout key={state.purchaseId}
+        purchaseId={state.purchaseId} paymentConfigured={paymentConfigured} />}
 
       {ad && !suspended && (canPause || canResume) && (
         <div className="customer-ad-status-actions">

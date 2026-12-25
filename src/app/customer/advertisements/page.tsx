@@ -7,6 +7,7 @@ import { buildCustomerAdOptions } from "@/lib/customer-advertising";
 import { getCategories, getLocations } from "@/lib/supabase/public-data";
 import { createClient } from "@/lib/supabase/server";
 import type { CustomerDatabase } from "@/lib/supabase/customer-database";
+import { getConfiguredCurrency, getPaymentConfiguration } from "@/lib/payments/configuration";
 
 function queryData<T>(result: { data: T | null; error: unknown }, message: string): T {
   if (result.error || result.data === null) {
@@ -72,6 +73,9 @@ async function AdvertisementsContent() {
     return [planId, result.data] as const;
   }));
   const annualPrices = Object.fromEntries(annualPriceEntries);
+  const paymentConfiguration = getPaymentConfiguration();
+  const paymentConfigured = paymentConfiguration !== null;
+  const displayCurrency = paymentConfiguration?.currency ?? getConfiguredCurrency();
   const options = buildCustomerAdOptions(
     positionRows,
     dimensionRows,
@@ -127,7 +131,7 @@ async function AdvertisementsContent() {
         <h2>Create an advertisement</h2>
         {options.length ? (
           <CustomerAdvertisementForm options={options} regions={locations.regions} states={locations.states}
-            categories={categories} />
+            categories={categories} paymentConfigured={paymentConfigured} displayCurrency={displayCurrency} />
         ) : (
           <div className="customer-ad-unavailable" role="status">
             <strong>New placements are not available yet.</strong>
@@ -169,7 +173,8 @@ async function AdvertisementsContent() {
               <p className="customer-ad-suspended-note">Only an administrator can reinstate a suspended advertisement.</p>}
             <CustomerAdvertisementForm ad={ad} options={options} regions={locations.regions}
               states={locations.states} categories={categories} reservation={lastReservation}
-              canPause={canPause} canResume={canResume} />
+              canPause={canPause} canResume={canResume} paymentConfigured={paymentConfigured}
+              displayCurrency={displayCurrency} />
           </section>
         );
       })}
