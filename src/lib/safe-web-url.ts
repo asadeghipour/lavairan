@@ -19,10 +19,15 @@ export function businessWebsiteUrl(value: string | null): string | null {
 
 export function businessLogoUrl(value: string | null): string | null {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const safe = safeWebUrl(value);
-  if (!supabaseUrl || !safe) return null;
+  if (!supabaseUrl || !value) return null;
   try {
     const base = new URL(supabaseUrl);
+    const storedPath = /^business-logos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/logo$/i;
+    if (storedPath.test(value)) {
+      return new URL(`/storage/v1/object/public/${value}`, base.origin).href;
+    }
+    const safe = safeWebUrl(value);
+    if (!safe) return null;
     const logo = new URL(safe);
     const publicBucketPath = "/storage/v1/object/public/business-logos/";
     return logo.origin === base.origin && !logo.username && !logo.password &&

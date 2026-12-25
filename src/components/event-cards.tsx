@@ -1,6 +1,6 @@
 import { LocationLink } from "@/components/location-link";
 import { eventDate, eventLocation, eventSoldOut } from "@/lib/events";
-import { safeWebUrl } from "@/lib/safe-web-url";
+import { eventImageUrl } from "@/lib/event-image-url";
 import type { Locations, PublicEvent } from "@/lib/supabase/public-data";
 
 export function EventCards({ events, locations, previewEmpty = false }: {
@@ -22,7 +22,7 @@ export function EventCards({ events, locations, previewEmpty = false }: {
   return (
     <div className="events-grid">
       {events.map((event) => {
-        const image = safeWebUrl(event.image_url);
+        const image = eventImageUrl(event.image_url);
         return (
           <LocationLink className="event-card" href={`/events/${event.id}`} key={event.id}>
             {image && (

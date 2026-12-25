@@ -5,6 +5,7 @@ import { LocationLink } from "@/components/location-link";
 import { eventDate, eventLocation, eventSoldOut, eventTicketUrl, eventTimeZone } from "@/lib/events";
 import { getLocationSelection, type SearchParams } from "@/lib/location";
 import { safeWebUrl } from "@/lib/safe-web-url";
+import { eventImageUrl } from "@/lib/event-image-url";
 import { getDirectoryAds, getEvent, getLocations } from "@/lib/supabase/public-data";
 
 async function EventContent({ params, searchParams }: {
@@ -16,7 +17,7 @@ async function EventContent({ params, searchParams }: {
   if (!event) notFound();
   const { invalid, regionId, stateId, city } = getLocationSelection(query, locations);
   const ads = await getDirectoryAds("events", null, regionId, stateId);
-  const image = safeWebUrl(event.image_url);
+  const image = eventImageUrl(event.image_url);
   const ticket = safeWebUrl(eventTicketUrl(event));
   return (
     <DirectoryFrame ads={ads} preview={process.env.NODE_ENV === "development" && query.preview === "1"}

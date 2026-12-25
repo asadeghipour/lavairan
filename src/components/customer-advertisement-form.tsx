@@ -56,16 +56,32 @@ function formatPrice(cents: number, currency: PaymentCurrency | null) {
     : "Currency not configured";
 }
 
-function SubmitButtons({ isEditing, canReserve }: { isEditing: boolean; canReserve: boolean }) {
+function SubmitButtons({
+  isEditing,
+  canReserve,
+  supportMode,
+}: {
+  isEditing: boolean;
+  canReserve: boolean;
+  supportMode: boolean;
+}) {
   const { pending } = useFormStatus();
   return (
     <div className="customer-ad-buttons">
+      {supportMode ? (
+        <button name="intent" value="save" disabled={pending}>
+          {pending ? "Saving…" : "Save advertisement draft"}
+        </button>
+      ) : (
+        <>
       <button name="intent" value="save" disabled={pending}>
         {pending ? "Saving…" : isEditing ? "Save changes" : "Save draft"}
       </button>
       <button className="customer-ad-reserve" name="intent" value="reserve" disabled={pending || !canReserve}>
         {pending ? "Saving…" : "Save and hold placement"}
       </button>
+        </>
+      )}
     </div>
   );
 }
@@ -110,6 +126,8 @@ export function CustomerAdvertisementForm({
   canResume = false,
   paymentConfigured,
   displayCurrency,
+  supportMode = false,
+  supportAction,
 }: {
   ad?: Advertisement;
   options: CustomerAdOption[];
@@ -122,8 +140,10 @@ export function CustomerAdvertisementForm({
   canResume?: boolean;
   paymentConfigured: boolean;
   displayCurrency: PaymentCurrency | null;
+  supportMode?: boolean;
+  supportAction?: typeof saveCustomerAd;
 }) {
-  const [state, action] = useActionState<AdSaveState, FormData>(saveCustomerAd, {
+  const [state, action] = useActionState<AdSaveState, FormData>(supportAction ?? saveCustomerAd, {
     success: false,
     message: "",
   });
@@ -143,7 +163,8 @@ export function CustomerAdvertisementForm({
   }, [imageUrl]);
 
   const suspended = ad?.content_status === "suspended";
-  const canReserve = Boolean(selectedOption) && paymentConfigured;
+  const supportReadOnly = supportMode && Boolean(ad && ad.content_status !== "draft");
+  const canReserve = !supportMode && Boolean(selectedOption) && paymentConfigured;
   const previewPage = selectedOption?.page ?? reservation?.page ?? ad?.placement_type ?? null;
   const previewPosition = selectedOption?.positionType ?? reservation?.position_type ?? null;
   const previewStrategy = selectedOption?.strategy ?? reservation?.strategy ?? ad?.rotation_strategy ?? null;
@@ -170,7 +191,7 @@ export function CustomerAdvertisementForm({
     <>
       <form className="application-form customer-ad-form" action={action}>
         {ad && <input type="hidden" name="adId" value={ad.id} />}
-        <fieldset disabled={suspended}>
+        <fieldset disabled={suspended || supportReadOnly}>
           <label>
             Advertisement title
             <input name="title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} required />
@@ -306,22 +327,29 @@ export function CustomerAdvertisementForm({
               {state.message}
             </p>
           )}
-          <p className="customer-ad-reservation-note">
-            A placement hold is temporary and unpaid. It remains unpublished until payment is verified by the server.
-          </p>
-          {!paymentConfigured && (
+          {supportMode ? (
+            <p className="customer-ad-reservation-note">
+              Support mode saves drafts only. It cannot reserve inventory, publish an advertisement, accept consent, or process payment.
+            </p>
+          ) : (
+            <p className="customer-ad-reservation-note">
+              A placement hold is temporary and unpaid. It remains unpublished until payment is verified by the server.
+            </p>
+          )}
+          {!supportMode && !paymentConfigured && (
             <p className="customer-ad-unavailable" role="status">
               Secure checkout is disabled until Helcim is fully configured with server-side credentials and currency.
             </p>
           )}
-          <SubmitButtons isEditing={Boolean(ad)} canReserve={canReserve} />
+          {supportReadOnly && <p role="status">Only an unpublished, unpaid, unreserved draft can be edited in support mode.</p>}
+          <SubmitButtons isEditing={Boolean(ad)} canReserve={canReserve} supportMode={supportMode} />
         </fieldset>
       </form>
 
-      {state.purchaseId && <CustomerAdCheckout key={state.purchaseId}
+      {!supportMode && state.purchaseId && <CustomerAdCheckout key={state.purchaseId}
         purchaseId={state.purchaseId} paymentConfigured={paymentConfigured} />}
 
-      {ad && !suspended && (canPause || canResume) && (
+      {!supportMode && ad && !suspended && (canPause || canResume) && (
         <div className="customer-ad-status-actions">
           {canPause && (
             <form action={setCustomerAdStatus}>

@@ -145,7 +145,13 @@ export type AdminDatabase = Omit<Database, "public"> & {
       "record_customer_invitation_failure" | "finalize_ad_payment" |
       "get_due_ad_renewals" | "stop_ad_auto_renewal" |
       "admin_set_ad_size_requirement" | "admin_configure_ad_position" |
-      "admin_set_advertising_monthly_price" | "admin_set_advertising_annual_discount"> & {
+      "admin_set_advertising_monthly_price" | "admin_set_advertising_annual_discount" |
+      "admin_search_customer_accounts" | "admin_get_customer_account" |
+      "admin_start_customer_support" | "admin_get_customer_support" |
+      "admin_end_customer_support" | "admin_save_customer_business" |
+      "admin_save_customer_event" | "admin_save_customer_ad_draft" |
+      "admin_attach_customer_business_logo" | "admin_attach_customer_event_image" |
+      "admin_attach_customer_ad_draft_image"> & {
       review_customer_application: {
         Args: { p_application_id: string; p_decision: string; p_reason: string };
         Returns: undefined;
@@ -215,6 +221,122 @@ export type AdminDatabase = Omit<Database, "public"> & {
       admin_set_advertising_annual_discount: {
         Args: { p_discount_basis_points: number; p_reason: string };
         Returns: undefined;
+      };
+      admin_search_customer_accounts: {
+        Args: { p_query: string };
+        Returns: {
+          customer_user_id: string;
+          full_name: string | null;
+          email: string;
+          account_status: string;
+          deletion_state: string | null;
+          created_at: string;
+        }[];
+      };
+      admin_get_customer_account: {
+        Args: { p_customer_id: string };
+        Returns: {
+          customer_user_id: string;
+          full_name: string | null;
+          email: string;
+          phone: string | null;
+          account_status: string;
+          deletion_state: string | null;
+          created_at: string;
+        }[];
+      };
+      admin_start_customer_support: {
+        Args: { p_customer_id: string; p_reason: string };
+        Returns: string;
+      };
+      admin_get_customer_support: {
+        Args: { p_support_session_id: string };
+        Returns: {
+          support_session_id: string;
+          customer_user_id: string;
+          customer_full_name: string | null;
+          customer_email: string;
+          customer_phone: string | null;
+          account_status: string;
+          deletion_state: string | null;
+          admin_user_id: string;
+          admin_full_name: string | null;
+          reason: string;
+          expires_at: string;
+          can_manage: boolean;
+        }[];
+      };
+      admin_end_customer_support: {
+        Args: { p_support_session_id: string };
+        Returns: undefined;
+      };
+      admin_save_customer_business: {
+        Args: {
+          p_support_session_id: string;
+          p_business_id: string | null;
+          p_name: string;
+          p_description: string | null;
+          p_website_url: string | null;
+          p_phone: string | null;
+          p_email: string | null;
+          p_street_address: string | null;
+          p_city_id: string | null;
+          p_state_id: number;
+          p_zip_code: string | null;
+          p_category_ids: string[];
+          p_publish: boolean;
+        };
+        Returns: string;
+      };
+      admin_save_customer_event: {
+        Args: {
+          p_support_session_id: string;
+          p_event_id: string | null;
+          p_title: string;
+          p_description: string | null;
+          p_venue_name: string | null;
+          p_street_address: string | null;
+          p_zip_code: string | null;
+          p_state_id: number;
+          p_city_id: string;
+          p_start_date: string;
+          p_start_time: string;
+          p_end_date: string;
+          p_end_time: string;
+          p_event_timezone: string;
+          p_ticket_url: string | null;
+          p_sold_out: boolean;
+          p_publish: boolean;
+        };
+        Returns: string;
+      };
+      admin_save_customer_ad_draft: {
+        Args: {
+          p_support_session_id: string;
+          p_ad_id: string | null;
+          p_title: string;
+          p_content: string | null;
+          p_landing_url: string;
+          p_position_id: number | null;
+          p_plan_id: string | null;
+          p_target_coverage: string | null;
+          p_region_id: string | null;
+          p_state_id: number | null;
+          p_category_id: string | null;
+        };
+        Returns: string;
+      };
+      admin_attach_customer_business_logo: {
+        Args: { p_support_session_id: string; p_business_id: string; p_storage_path: string };
+        Returns: undefined;
+      };
+      admin_attach_customer_event_image: {
+        Args: { p_support_session_id: string; p_event_id: string; p_storage_path: string };
+        Returns: undefined;
+      };
+      admin_attach_customer_ad_draft_image: {
+        Args: { p_support_session_id: string; p_ad_id: string };
+        Returns: string;
       };
     };
   };

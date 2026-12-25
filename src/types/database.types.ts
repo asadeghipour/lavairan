@@ -403,6 +403,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"admin_customer_support_sessions": {
+                  Row: {
+                    "admin_user_id": string,"customer_user_id": string,"ended_at": string | null,"id": string,"reason": string,"started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_user_id": string,"customer_user_id": string,"ended_at"?: string | null,"id"?: string,"reason": string,"started_at"?: string
+                  }
+                  Update: {
+                    "admin_user_id"?: string,"customer_user_id"?: string,"ended_at"?: string | null,"id"?: string,"reason"?: string,"started_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"advertisements": {
                   Row: {
                     "ad_size": Database["public"]['Enums']["ad_size"],"business_id": string | null,"category_id": string | null,"content": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"id": string,"image_url": string | null,"is_nationwide": boolean,"landing_url": string | null,"owner_id": string,"placement_type": Database["public"]['Enums']["ad_placement_type"],"published_at": string | null,"region_id": string | null,"rotation_interval_seconds": number | null,"rotation_strategy": Database["public"]['Enums']["ad_rotation_strategy"],"state_id": number | null,"suspended_at": string | null,"title": string,"updated_at": string
@@ -830,8 +844,44 @@ isOneToOne: false
             "activate_invited_customer":
 { Args: { "p_agreed": boolean,"p_customer_agreement": string,"p_privacy_policy": string,"p_terms_of_service": string }; Returns: undefined
                            },
+"admin_attach_customer_ad_draft_image":
+{ Args: { "p_ad_id": string,"p_support_session_id": string }; Returns: string
+                           },
+"admin_attach_customer_business_logo":
+{ Args: { "p_business_id": string,"p_storage_path": string,"p_support_session_id": string }; Returns: undefined
+                           },
+"admin_attach_customer_event_image":
+{ Args: { "p_event_id": string,"p_storage_path": string,"p_support_session_id": string }; Returns: undefined
+                           },
 "admin_configure_ad_position":
 { Args: { "p_ad_size": Database["public"]['Enums']["ad_size"],"p_enabled": boolean,"p_position_id": number,"p_reason": string }; Returns: undefined
+                           },
+"admin_end_customer_support":
+{ Args: { "p_support_session_id": string }; Returns: undefined
+                           },
+"admin_get_customer_account":
+{ Args: { "p_customer_id": string }; Returns: {
+              "account_status": string,"created_at": string,"customer_user_id": string,"deletion_state": string,"email": string,"full_name": string,"phone": string
+            }[]
+                           },
+"admin_get_customer_support":
+{ Args: { "p_support_session_id": string }; Returns: {
+              "account_status": string,"admin_full_name": string,"admin_user_id": string,"can_manage": boolean,"customer_email": string,"customer_full_name": string,"customer_phone": string,"customer_user_id": string,"deletion_state": string,"expires_at": string,"reason": string,"support_session_id": string
+            }[]
+                           },
+"admin_save_customer_ad_draft":
+{ Args: { "p_ad_id": string,"p_category_id": string,"p_content": string,"p_landing_url": string,"p_plan_id": string,"p_position_id": number,"p_region_id": string,"p_state_id": number,"p_support_session_id": string,"p_target_coverage": string,"p_title": string }; Returns: string
+                           },
+"admin_save_customer_business":
+{ Args: { "p_business_id": string,"p_category_ids": (string)[],"p_city_id": string,"p_description": string,"p_email": string,"p_name": string,"p_phone": string,"p_publish": boolean,"p_state_id": number,"p_street_address": string,"p_support_session_id": string,"p_website_url": string,"p_zip_code": string }; Returns: string
+                           },
+"admin_save_customer_event":
+{ Args: { "p_city_id": string,"p_description": string,"p_end_date": string,"p_end_time": string,"p_event_id": string,"p_event_timezone": string,"p_publish": boolean,"p_sold_out": boolean,"p_start_date": string,"p_start_time": string,"p_state_id": number,"p_street_address": string,"p_support_session_id": string,"p_ticket_url": string,"p_title": string,"p_venue_name": string,"p_zip_code": string }; Returns: string
+                           },
+"admin_search_customer_accounts":
+{ Args: { "p_query": string }; Returns: {
+              "account_status": string,"created_at": string,"customer_user_id": string,"deletion_state": string,"email": string,"full_name": string
+            }[]
                            },
 "admin_set_ad_size_requirement":
 { Args: { "p_ad_size": Database["public"]['Enums']["ad_size"],"p_height_px": number,"p_reason": string,"p_width_px": number }; Returns: undefined
@@ -841,6 +891,9 @@ isOneToOne: false
                            },
 "admin_set_advertising_monthly_price":
 { Args: { "p_ad_size": Database["public"]['Enums']["ad_size"],"p_coverage": string,"p_page": string,"p_position_type": string,"p_price_cents": number,"p_reason": string,"p_strategy": Database["public"]['Enums']["ad_rotation_strategy"] }; Returns: string
+                           },
+"admin_start_customer_support":
+{ Args: { "p_customer_id": string,"p_reason": string }; Returns: string
                            },
 "attach_customer_ad_image":
 { Args: { "p_ad_id": string }; Returns: string

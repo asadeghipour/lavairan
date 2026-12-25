@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import type { Database } from "@/types/database.types";
 import {
   configureAdPosition,
@@ -318,6 +319,7 @@ export function AdminAdvertisingPanel({
         <nav className="admin-ad-nav">
           <a href="/admin/applications">Applications</a>
           <a href="/admin/agreements">Agreements</a>
+          <Link href="/admin/customers">Customers</Link>
         </nav>
       </div>
       <p>Manage inventory and versioned rates. Mutations require administrator MFA and are recorded in the audit log. Positions are never enabled automatically.</p>

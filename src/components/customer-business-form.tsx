@@ -12,15 +12,24 @@ type Business = Pick<Database["public"]["Tables"]["businesses"]["Row"],
 
 const initialState: BusinessSaveState = { message: "", success: false };
 
-export function CustomerBusinessForm({ business, categoryIds, listingTier, listingStatus, categories, locations }: {
+export function CustomerBusinessForm({
+  business,
+  categoryIds,
+  listingTier,
+  listingStatus,
+  categories,
+  locations,
+  actionOverride,
+}: {
   business?: Business;
   categoryIds: string[];
   listingTier: "free" | "premium" | null;
   listingStatus: "draft" | "published" | "suspended";
   categories: Awaited<ReturnType<typeof getCategories>>;
   locations: Locations;
+  actionOverride?: typeof saveCustomerBusiness;
 }) {
-  const [state, action, pending] = useActionState(saveCustomerBusiness, initialState);
+  const [state, action, pending] = useActionState(actionOverride ?? saveCustomerBusiness, initialState);
   const [stateId, setStateId] = useState(String(business?.state_id ?? ""));
   const [selectedCategoryIds, setSelectedCategoryIds] = useState(categoryIds);
   const cityOptions = locations.cities.filter((city) => String(city.state_id) === stateId);

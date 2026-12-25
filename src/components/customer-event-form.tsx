@@ -9,13 +9,14 @@ type CustomerEvent = Database["public"]["Tables"]["events"]["Row"];
 
 const initialState: EventSaveState = { message: "", success: false };
 
-export function CustomerEventForm({ event, locations }: {
+export function CustomerEventForm({ event, locations, actionOverride }: {
   event?: CustomerEvent;
   locations: Locations;
+  actionOverride?: typeof saveCustomerEvent;
 }) {
   const initialStateId = event?.state_id ?? locations.cities.find((city) => city.id === event?.city_id)?.state_id ?? "";
   const [stateId, setStateId] = useState(String(initialStateId));
-  const [state, action, pending] = useActionState(saveCustomerEvent, initialState);
+  const [state, action, pending] = useActionState(actionOverride ?? saveCustomerEvent, initialState);
   const cityOptions = locations.cities.filter((city) => String(city.state_id) === stateId);
   const cityId = cityOptions.some((city) => city.id === event?.city_id) ? event?.city_id ?? "" : "";
   const suspended = event?.content_status === "suspended";

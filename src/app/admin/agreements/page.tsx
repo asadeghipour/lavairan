@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AgreementPublishForm } from "@/components/agreement-publish-form";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ async function AgreementManagement() {
     <main className="page-wrap application-page">
       <section className="application-card">
         <h1>Agreement management</h1>
+        <p><a href="/admin/applications">Applications</a> · <a href="/admin/advertising">Advertising</a> · <Link href="/admin/customers">Customers</Link></p>
         <p>Current versions:</p>
         {documents.length ? <ul>{documents.map((document) => (
           <li key={document.id}><a href={`/agreements/${document.id}`}>{document.kind.replaceAll("_", " ")}: {document.version}</a></li>
