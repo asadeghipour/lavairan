@@ -6,7 +6,7 @@ export type AdminDatabase = Omit<Database, "public"> & {
   public: Omit<Database["public"], "Tables" | "Functions"> & {
     Tables: Omit<Database["public"]["Tables"],
       "customer_applications" | "ad_payment_attempts" | "ad_payment_methods" |
-      "ad_payment_webhook_events"> & {
+      "ad_payment_webhook_events" | "ad_size_requirements"> & {
       customer_applications: Omit<ApplicationTable, "Row"> & {
         Row: ApplicationTable["Row"] & {
           reviewed_by: string | null;
@@ -115,11 +115,37 @@ export type AdminDatabase = Omit<Database, "public"> & {
         Update: Partial<AdminDatabase["public"]["Tables"]["ad_payment_webhook_events"]["Insert"]>;
         Relationships: [];
       };
+      ad_size_requirements: {
+        Row: {
+          ad_size: Database["public"]["Enums"]["ad_size"];
+          width_px: number;
+          height_px: number;
+          updated_at: string;
+          updated_by: string;
+        };
+        Insert: {
+          ad_size: Database["public"]["Enums"]["ad_size"];
+          width_px: number;
+          height_px: number;
+          updated_at?: string;
+          updated_by: string;
+        };
+        Update: {
+          ad_size?: Database["public"]["Enums"]["ad_size"];
+          width_px?: number;
+          height_px?: number;
+          updated_at?: string;
+          updated_by?: string;
+        };
+        Relationships: [];
+      };
     };
     Functions: Omit<Database["public"]["Functions"],
       "review_customer_application" | "start_customer_invitation" |
       "record_customer_invitation_failure" | "finalize_ad_payment" |
-      "get_due_ad_renewals" | "stop_ad_auto_renewal"> & {
+      "get_due_ad_renewals" | "stop_ad_auto_renewal" |
+      "admin_set_ad_size_requirement" | "admin_configure_ad_position" |
+      "admin_set_advertising_monthly_price" | "admin_set_advertising_annual_discount"> & {
       review_customer_application: {
         Args: { p_application_id: string; p_decision: string; p_reason: string };
         Returns: undefined;
@@ -154,6 +180,40 @@ export type AdminDatabase = Omit<Database, "public"> & {
       };
       stop_ad_auto_renewal: {
         Args: { p_subscription_id: string };
+        Returns: undefined;
+      };
+      admin_set_ad_size_requirement: {
+        Args: {
+          p_ad_size: Database["public"]["Enums"]["ad_size"];
+          p_width_px: number;
+          p_height_px: number;
+          p_reason: string;
+        };
+        Returns: undefined;
+      };
+      admin_configure_ad_position: {
+        Args: {
+          p_position_id: number;
+          p_enabled: boolean;
+          p_ad_size: Database["public"]["Enums"]["ad_size"] | null;
+          p_reason: string;
+        };
+        Returns: undefined;
+      };
+      admin_set_advertising_monthly_price: {
+        Args: {
+          p_page: string;
+          p_position_type: string;
+          p_ad_size: Database["public"]["Enums"]["ad_size"];
+          p_coverage: string;
+          p_strategy: Database["public"]["Enums"]["ad_rotation_strategy"];
+          p_price_cents: number;
+          p_reason: string;
+        };
+        Returns: string;
+      };
+      admin_set_advertising_annual_discount: {
+        Args: { p_discount_basis_points: number; p_reason: string };
         Returns: undefined;
       };
     };

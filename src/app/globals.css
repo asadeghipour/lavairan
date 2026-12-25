@@ -270,3 +270,52 @@ a:focus-visible, select:focus-visible { outline: 3px solid #d6a957; outline-offs
   .customer-ad-checkout dl { grid-template-columns: 1fr; gap: 3px; }
   .customer-ad-checkout dd { margin-bottom: 6px; }
 }
+
+.admin-advertising-page { max-width: 1180px; }
+.admin-advertising-page > .application-card { margin-top: 16px; }
+.admin-ad-nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.admin-ad-page-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #dce7df; }
+.admin-ad-page-section > h3 { margin: 0 0 10px; font: 700 18px/1.3 Georgia, serif; }
+.admin-ad-preview { display: grid; gap: 8px; margin-bottom: 12px; padding: 12px; border: 1px solid #dce7df; border-radius: 4px; background: #f7faf8; }
+.admin-ad-preview > strong { font-size: 13px; }
+.admin-ad-preview-banners { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.admin-ad-preview-columns { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(140px, 2fr) minmax(100px, 1fr); gap: 8px; min-height: 100px; }
+.admin-ad-preview-columns > aside { display: grid; align-content: start; gap: 5px; }
+.admin-ad-preview-content { display: grid; place-content: center; gap: 5px; min-width: 0; border: 1px dashed #c3d1c9; border-radius: 4px; color: var(--muted); text-align: center; font-size: 12px; }
+.admin-ad-preview-slot { display: grid; gap: 3px; min-width: 0; padding: 7px; border: 1px solid #b9c9c0; border-radius: 3px; color: var(--muted); background: #fff; font-size: 11px; text-decoration: none; overflow-wrap: anywhere; }
+.admin-ad-preview-slot.is-enabled { border-color: #26775c; color: #174f3b; background: #e8f3ec; }
+.admin-ad-preview-slot small { font-size: 10px; }
+.admin-ad-position-grid, .admin-ad-size-grid, .admin-ad-pricing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-ad-position-card { min-width: 0; margin-bottom: 0; padding: 14px; }
+.admin-ad-position-card h3, .admin-ad-size-form h3 { margin: 0; font: 700 16px/1.3 Georgia, serif; text-transform: capitalize; }
+.admin-ad-enabled, .admin-ad-disabled { padding: 4px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; }
+.admin-ad-enabled { color: #174f3b; background: #e8f3ec; }
+.admin-ad-disabled { color: #5b6263; background: #eef0ef; }
+.admin-ad-capacity { margin: 8px 0; font-size: 12px; font-weight: 700; }
+.admin-ad-availability { display: grid; gap: 4px; margin: 8px 0; font-size: 12px; }
+.admin-ad-availability > div { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.admin-ad-availability dt { font-weight: 700; }
+.admin-ad-availability dd { margin: 0; }
+.admin-ad-reservations { padding-left: 18px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.admin-ad-position-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2ebe5; }
+.application-form .admin-ad-enable-control { display: flex; align-items: center; gap: 8px; }
+.application-form .admin-ad-enable-control input { width: auto; margin: 0; }
+.admin-ad-size-form, .admin-ad-price-form { min-width: 0; padding: 14px; border: 1px solid #dce7df; border-radius: 4px; background: #fff; }
+.admin-ad-dimension-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.admin-ad-price-form > p, .admin-ad-size-form > p, .admin-ad-size-form > span { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.admin-ad-price-form > p + label { margin-top: 8px; }
+.admin-ad-price-form > label > input[type="number"] { max-width: 220px; }
+.admin-ad-rate-list, .admin-ad-active-list { display: grid; gap: 8px; }
+.admin-ad-rate-list article, .admin-ad-active-list article { display: grid; gap: 4px; padding: 10px; border: 1px solid #e2ebe5; border-radius: 3px; font-size: 12px; }
+.admin-ad-rate-list article span, .admin-ad-active-list article span { color: var(--muted); }
+.admin-ad-availability-note { color: var(--muted); font-size: 11px; }
+
+@media (max-width: 760px) {
+  .admin-ad-position-grid, .admin-ad-size-grid, .admin-ad-pricing-grid { grid-template-columns: 1fr; }
+  .admin-ad-preview-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+}
+@media (max-width: 440px) {
+  .admin-ad-preview-columns { grid-template-columns: 1fr; }
+  .admin-ad-preview-content { min-height: 70px; }
+  .admin-ad-dimension-inputs { grid-template-columns: 1fr; }
+}

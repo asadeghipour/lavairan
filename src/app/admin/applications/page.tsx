@@ -66,7 +66,7 @@ async function ApplicationsContent() {
         <h1>Customer applications</h1>
         <form action={signOut}><button>Sign out</button></form>
       </div>
-      <p><a href="/admin/agreements">Manage agreements</a></p>
+      <p><a href="/admin/advertising">Manage advertising</a> · <a href="/admin/agreements">Manage agreements</a></p>
       <section><h2>Pending review</h2>{pending.length ? pending.map(card) : <p>No pending applications.</p>}</section>
       <section><h2>Approved applications</h2>{approved.length ? approved.map(card) : <p>No approved applications.</p>}</section>
     </main>

@@ -293,6 +293,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ad_size_requirements": {
+                  Row: {
+                    "ad_size": Database["public"]['Enums']["ad_size"],"height_px": number,"updated_at": string,"updated_by": string,"width_px": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad_size": Database["public"]['Enums']["ad_size"],"height_px": number,"updated_at"?: string,"updated_by": string,"width_px": number
+                  }
+                  Update: {
+                    "ad_size"?: Database["public"]['Enums']["ad_size"],"height_px"?: number,"updated_at"?: string,"updated_by"?: string,"width_px"?: number
+                  }
+                  Relationships: [
+
+                  ]
                 },"ad_slots": {
                   Row: {
                     "ad_size": Database["public"]['Enums']["ad_size"],"allocated_at": string | null,"created_at": string,"current_ad_id": string | null,"id": string,"is_nationwide": boolean,"placement_type": Database["public"]['Enums']["ad_placement_type"],"region_id": string | null,"rotation_expires_at": string | null,"rotation_strategy": Database["public"]['Enums']["ad_rotation_strategy"],"slot_number": number,"state_id": number | null,"updated_at": string
@@ -815,6 +829,18 @@ isOneToOne: false
           Functions: {
             "activate_invited_customer":
 { Args: { "p_agreed": boolean,"p_customer_agreement": string,"p_privacy_policy": string,"p_terms_of_service": string }; Returns: undefined
+                           },
+"admin_configure_ad_position":
+{ Args: { "p_ad_size": Database["public"]['Enums']["ad_size"],"p_enabled": boolean,"p_position_id": number,"p_reason": string }; Returns: undefined
+                           },
+"admin_set_ad_size_requirement":
+{ Args: { "p_ad_size": Database["public"]['Enums']["ad_size"],"p_height_px": number,"p_reason": string,"p_width_px": number }; Returns: undefined
+                           },
+"admin_set_advertising_annual_discount":
+{ Args: { "p_discount_basis_points": number,"p_reason": string }; Returns: undefined
+                           },
+"admin_set_advertising_monthly_price":
+{ Args: { "p_ad_size": Database["public"]['Enums']["ad_size"],"p_coverage": string,"p_page": string,"p_position_type": string,"p_price_cents": number,"p_reason": string,"p_strategy": Database["public"]['Enums']["ad_rotation_strategy"] }; Returns: string
                            },
 "attach_customer_ad_image":
 { Args: { "p_ad_id": string }; Returns: string

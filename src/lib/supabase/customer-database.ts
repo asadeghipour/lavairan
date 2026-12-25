@@ -1,7 +1,21 @@
 import type { Database } from "@/types/database.types";
 
 export type CustomerDatabase = Omit<Database, "public"> & {
-  public: Omit<Database["public"], "Functions"> & {
+  public: Omit<Database["public"], "Tables" | "Functions"> & {
+    Tables: Omit<Database["public"]["Tables"], "ad_size_requirements"> & {
+      ad_size_requirements: {
+        Row: {
+          ad_size: Database["public"]["Enums"]["ad_size"];
+          width_px: number;
+          height_px: number;
+          updated_at: string;
+          updated_by: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+    };
     Functions: Omit<Database["public"]["Functions"],
       "customer_session_ready" | "save_customer_business" | "save_customer_event" |
       "save_customer_ad" | "set_customer_ad_status" | "attach_customer_ad_image" |

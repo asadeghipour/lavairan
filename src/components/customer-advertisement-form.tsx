@@ -16,6 +16,11 @@ type Reservation = Pick<Database["public"]["Tables"]["ad_reservations"]["Row"],
 type Region = { id: string; name: string };
 type State = { id: number; name: string };
 type Category = { id: string; name: string };
+type ImageRequirement = {
+  ad_size: Database["public"]["Enums"]["ad_size"];
+  width_px: number;
+  height_px: number;
+};
 
 function formOptionId(option: CustomerAdOption) {
   return `${option.positionId}:${option.planId}:${option.targetCoverage}`;
@@ -99,6 +104,7 @@ export function CustomerAdvertisementForm({
   regions,
   states,
   categories,
+  imageRequirements,
   reservation,
   canPause = false,
   canResume = false,
@@ -110,6 +116,7 @@ export function CustomerAdvertisementForm({
   regions: Region[];
   states: State[];
   categories: Category[];
+  imageRequirements: ImageRequirement[];
   reservation?: Reservation | null;
   canPause?: boolean;
   canResume?: boolean;
@@ -141,6 +148,8 @@ export function CustomerAdvertisementForm({
   const previewPosition = selectedOption?.positionType ?? reservation?.position_type ?? null;
   const previewStrategy = selectedOption?.strategy ?? reservation?.strategy ?? ad?.rotation_strategy ?? null;
   const previewPlacementAvailable = previewPage !== null && previewPosition !== null;
+  const imageSize = selectedOption?.adSize ?? ad?.ad_size ?? null;
+  const imageRequirement = imageRequirements.find((item) => item.ad_size === imageSize);
 
   function changeOption(value: string) {
     setOptionId(value);
@@ -182,7 +191,9 @@ export function CustomerAdvertisementForm({
             Advertisement image
             <input name="adImage" type="file" accept="image/png,image/jpeg"
               onChange={(event) => updateImage(event.target.files?.[0])} />
-            <span>PNG or JPEG, up to 700 KB, 4,096 pixels per side and 12 megapixels. No slot-specific pixel dimensions are configured.</span>
+            <span>{imageRequirement
+              ? `PNG or JPEG, up to 700 KB, exactly ${imageRequirement.width_px} × ${imageRequirement.height_px} pixels.`
+              : "PNG or JPEG, up to 700 KB. Exact dimensions are not configured for this size yet."}</span>
           </label>
 
           <label>

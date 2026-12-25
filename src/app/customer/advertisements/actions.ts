@@ -123,11 +123,42 @@ export async function saveCustomerAd(
   if (imageEntry !== null && !(imageEntry instanceof File)) {
     return { success: false, message: "Choose a PNG or JPEG advertisement image." };
   }
-  const image = imageEntry instanceof File && imageEntry.size > 0
-    ? await validatePngJpegImage(imageEntry)
-    : null;
+  let image: Awaited<ReturnType<typeof validatePngJpegImage>> = null;
+  if (imageEntry instanceof File && imageEntry.size > 0) {
+    let adSize: "small" | "medium" | "large" | null = null;
+    if (option) {
+      const { data: position, error: positionError } = await supabase.from("ad_positions")
+        .select("ad_size").eq("id", option.positionId).maybeSingle();
+      if (positionError) {
+        return { success: false, message: "Unable to verify the selected advertisement size." };
+      }
+      adSize = position?.ad_size ?? null;
+    } else if (adId) {
+      const { data: ad, error: adError } = await supabase.from("advertisements")
+        .select("ad_size").eq("id", adId).maybeSingle();
+      if (adError) {
+        return { success: false, message: "Unable to verify the advertisement size." };
+      }
+      adSize = ad?.ad_size ?? null;
+    }
+    if (!adSize) {
+      return { success: false, message: "Select a configured placement before uploading an advertisement image." };
+    }
+    const { data: requirement, error: requirementError } = await supabase.from("ad_size_requirements")
+      .select("width_px, height_px").eq("ad_size", adSize).maybeSingle();
+    if (requirementError) {
+      return { success: false, message: "Unable to load the required advertisement image dimensions." };
+    }
+    if (!requirement) {
+      return { success: false, message: "Exact image dimensions are not configured for this advertisement size." };
+    }
+    image = await validatePngJpegImage(imageEntry, {
+      width: requirement.width_px,
+      height: requirement.height_px,
+    });
+  }
   if (imageEntry instanceof File && imageEntry.size > 0 && !image) {
-    return { success: false, message: "Images must be valid PNG or JPEG files up to 700 KB and within the supported pixel limits." };
+    return { success: false, message: "Upload a valid PNG or JPEG under 700 KB with the exact configured pixel dimensions." };
   }
   if (intent === "reserve" && !option) {
     return { success: false, message: "Choose a currently configured placement before requesting a hold." };

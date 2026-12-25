@@ -25,7 +25,10 @@ async function AdvertisementsContent() {
   if (readyError) throw new Error("Unable to verify customer access.", { cause: readyError });
   if (!ready) redirect("/customer/login");
 
-  const [advertisements, purchases, reservations, positions, dimensions, plans, prices, productTypes, locations, categories] =
+  const [
+    advertisements, purchases, reservations, positions, dimensions, plans, prices,
+    productTypes, imageRequirementsResult, locations, categories,
+  ] =
     await Promise.all([
       supabase.from("advertisements").select("*").eq("owner_id", user.user.id)
         .order("created_at", { ascending: false }).limit(100),
@@ -44,6 +47,7 @@ async function AdvertisementsContent() {
       supabase.from("pricing")
         .select("id, plan_id, price_cents, valid_from, valid_until, created_at"),
       supabase.from("product_types").select("id, name"),
+      supabase.from("ad_size_requirements").select("ad_size, width_px, height_px"),
       getLocations(),
       getCategories(),
     ]);
@@ -56,6 +60,7 @@ async function AdvertisementsContent() {
   const planRows = queryData(plans, "Unable to load advertisement pricing plans.");
   const priceRows = queryData(prices, "Unable to load current advertisement prices.");
   const productTypeRows = queryData(productTypes, "Unable to load advertisement product types.");
+  const imageRequirements = queryData(imageRequirementsResult, "Unable to load advertisement image dimensions.");
 
   const now = new Date();
   const productNames = new Map(productTypeRows.map((item) => [item.id, item.name]));
@@ -131,7 +136,8 @@ async function AdvertisementsContent() {
         <h2>Create an advertisement</h2>
         {options.length ? (
           <CustomerAdvertisementForm options={options} regions={locations.regions} states={locations.states}
-            categories={categories} paymentConfigured={paymentConfigured} displayCurrency={displayCurrency} />
+            categories={categories} imageRequirements={imageRequirements}
+            paymentConfigured={paymentConfigured} displayCurrency={displayCurrency} />
         ) : (
           <div className="customer-ad-unavailable" role="status">
             <strong>New placements are not available yet.</strong>
@@ -172,7 +178,8 @@ async function AdvertisementsContent() {
             {ad.content_status === "suspended" &&
               <p className="customer-ad-suspended-note">Only an administrator can reinstate a suspended advertisement.</p>}
             <CustomerAdvertisementForm ad={ad} options={options} regions={locations.regions}
-              states={locations.states} categories={categories} reservation={lastReservation}
+              states={locations.states} categories={categories} imageRequirements={imageRequirements}
+              reservation={lastReservation}
               canPause={canPause} canResume={canResume} paymentConfigured={paymentConfigured}
               displayCurrency={displayCurrency} />
           </section>
