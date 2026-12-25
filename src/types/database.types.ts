@@ -233,14 +233,14 @@ isOneToOne: false
                   ]
                 },"ad_reservations": {
                   Row: {
-                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"category_id": string | null,"coverage": string,"covered_states": (number)[] | null,"created_at": string,"duration_days": number | null,"expires_at": string,"hold_expires_at": string,"id": string,"lane": number,"owner_id": string,"page": string,"period_kind": string,"plan_id": string,"position_id": number,"position_type": string,"price_cents": number,"pricing_id": string,"purchase_id": string,"region_id": string | null,"starts_at": string,"state_id": number | null,"status": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"category_id": string | null,"coverage": string,"covered_states": (number)[] | null,"created_at": string,"duration_days": number | null,"expires_at": string,"hold_expires_at": string,"id": string,"lane": number,"lifecycle_release_at": string | null,"lifecycle_release_cancelled_at": string | null,"lifecycle_release_reason": string | null,"lifecycle_released_at": string | null,"lifecycle_suspension_id": string | null,"owner_id": string,"page": string,"period_kind": string,"plan_id": string,"position_id": number,"position_type": string,"price_cents": number,"pricing_id": string,"purchase_id": string,"region_id": string | null,"starts_at": string,"state_id": number | null,"status": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"category_id"?: string | null,"coverage": string,"covered_states"?: (number)[] | null,"created_at"?: string,"duration_days"?: number | null,"expires_at": string,"hold_expires_at": string,"id"?: string,"lane": number,"owner_id": string,"page": string,"period_kind"?: string,"plan_id": string,"position_id": number,"position_type": string,"price_cents": number,"pricing_id": string,"purchase_id": string,"region_id"?: string | null,"starts_at": string,"state_id"?: number | null,"status"?: string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"category_id"?: string | null,"coverage": string,"covered_states"?: (number)[] | null,"created_at"?: string,"duration_days"?: number | null,"expires_at": string,"hold_expires_at": string,"id"?: string,"lane": number,"lifecycle_release_at"?: string | null,"lifecycle_release_cancelled_at"?: string | null,"lifecycle_release_reason"?: string | null,"lifecycle_released_at"?: string | null,"lifecycle_suspension_id"?: string | null,"owner_id": string,"page": string,"period_kind"?: string,"plan_id": string,"position_id": number,"position_type": string,"price_cents": number,"pricing_id": string,"purchase_id": string,"region_id"?: string | null,"starts_at": string,"state_id"?: number | null,"status"?: string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
                   }
                   Update: {
-                    "ad_id"?: string,"ad_size"?: Database["public"]['Enums']["ad_size"],"category_id"?: string | null,"coverage"?: string,"covered_states"?: (number)[] | null,"created_at"?: string,"duration_days"?: number | null,"expires_at"?: string,"hold_expires_at"?: string,"id"?: string,"lane"?: number,"owner_id"?: string,"page"?: string,"period_kind"?: string,"plan_id"?: string,"position_id"?: number,"position_type"?: string,"price_cents"?: number,"pricing_id"?: string,"purchase_id"?: string,"region_id"?: string | null,"starts_at"?: string,"state_id"?: number | null,"status"?: string,"strategy"?: Database["public"]['Enums']["ad_rotation_strategy"]
+                    "ad_id"?: string,"ad_size"?: Database["public"]['Enums']["ad_size"],"category_id"?: string | null,"coverage"?: string,"covered_states"?: (number)[] | null,"created_at"?: string,"duration_days"?: number | null,"expires_at"?: string,"hold_expires_at"?: string,"id"?: string,"lane"?: number,"lifecycle_release_at"?: string | null,"lifecycle_release_cancelled_at"?: string | null,"lifecycle_release_reason"?: string | null,"lifecycle_released_at"?: string | null,"lifecycle_suspension_id"?: string | null,"owner_id"?: string,"page"?: string,"period_kind"?: string,"plan_id"?: string,"position_id"?: number,"position_type"?: string,"price_cents"?: number,"pricing_id"?: string,"purchase_id"?: string,"region_id"?: string | null,"starts_at"?: string,"state_id"?: number | null,"status"?: string,"strategy"?: Database["public"]['Enums']["ad_rotation_strategy"]
                   }
                   Relationships: [
                     {
@@ -254,6 +254,12 @@ isOneToOne: false
       columns: ["category_id"]
 isOneToOne: false
       referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_reservations_lifecycle_suspension_id_fkey"
+      columns: ["lifecycle_suspension_id"]
+isOneToOne: false
+      referencedRelation: "admin_customer_lifecycle_suspensions"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "ad_reservations_plan_id_fkey"
@@ -400,6 +406,74 @@ isOneToOne: false
       columns: ["plan_id"]
 isOneToOne: false
       referencedRelation: "pricing_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"admin_customer_lifecycle_notification_events": {
+                  Row: {
+                    "created_at": string,"customer_user_id": string,"event_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_user_id": string,"event_key": string
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_user_id"?: string,"event_key"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"admin_customer_lifecycle_snapshots": {
+                  Row: {
+                    "content_status_before": Database["public"]['Enums']["content_status"] | null,"record_type": string,"resource_id": string,"suspension_id": string,"was_active": boolean | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_status_before"?: Database["public"]['Enums']["content_status"] | null,"record_type": string,"resource_id": string,"suspension_id": string,"was_active"?: boolean | null
+                  }
+                  Update: {
+                    "content_status_before"?: Database["public"]['Enums']["content_status"] | null,"record_type"?: string,"resource_id"?: string,"suspension_id"?: string,"was_active"?: boolean | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_customer_lifecycle_snapshots_suspension_id_fkey"
+      columns: ["suspension_id"]
+isOneToOne: false
+      referencedRelation: "admin_customer_lifecycle_suspensions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"admin_customer_lifecycle_suspensions": {
+                  Row: {
+                    "content_status_before": Database["public"]['Enums']["content_status"] | null,"created_at": string,"created_by": string,"customer_user_id": string,"id": string,"reason": string,"release_reason": string | null,"released_at": string | null,"released_by": string | null,"resource_id": string,"resource_type": string,"serious_violation": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_status_before"?: Database["public"]['Enums']["content_status"] | null,"created_at"?: string,"created_by": string,"customer_user_id": string,"id"?: string,"reason": string,"release_reason"?: string | null,"released_at"?: string | null,"released_by"?: string | null,"resource_id": string,"resource_type": string,"serious_violation"?: boolean
+                  }
+                  Update: {
+                    "content_status_before"?: Database["public"]['Enums']["content_status"] | null,"created_at"?: string,"created_by"?: string,"customer_user_id"?: string,"id"?: string,"reason"?: string,"release_reason"?: string | null,"released_at"?: string | null,"released_by"?: string | null,"resource_id"?: string,"resource_type"?: string,"serious_violation"?: boolean
+                  }
+                  Relationships: [
+
+                  ]
+                },"admin_customer_payment_reconciliation": {
+                  Row: {
+                    "customer_user_id": string,"flag_type": string,"flagged_at": string,"flagged_by": string | null,"id": string,"payment_attempt_id": string,"reason": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "customer_user_id": string,"flag_type": string,"flagged_at"?: string,"flagged_by"?: string | null,"id"?: string,"payment_attempt_id": string,"reason": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null
+                  }
+                  Update: {
+                    "customer_user_id"?: string,"flag_type"?: string,"flagged_at"?: string,"flagged_by"?: string | null,"id"?: string,"payment_attempt_id"?: string,"reason"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_customer_payment_reconciliation_payment_attempt_id_fkey"
+      columns: ["payment_attempt_id"]
+isOneToOne: false
+      referencedRelation: "ad_payment_attempts"
       referencedColumns: ["id"]
     }
                   ]
@@ -583,6 +657,50 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "cities_state_id_fkey"
+      columns: ["state_id"]
+isOneToOne: false
+      referencedRelation: "states"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"complimentary_ad_grants": {
+                  Row: {
+                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"cancellation_reason": string | null,"cancelled_at": string | null,"category_id": string | null,"coverage": string,"covered_states": (number)[] | null,"created_at": string,"expired_at": string | null,"expires_at": string,"granted_by": string,"id": string,"lane": number,"owner_id": string,"page": string,"position_id": number,"position_type": string,"reason": string,"region_id": string | null,"starts_at": string,"state_id": number | null,"status": string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad_id": string,"ad_size": Database["public"]['Enums']["ad_size"],"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"category_id"?: string | null,"coverage": string,"covered_states"?: (number)[] | null,"created_at"?: string,"expired_at"?: string | null,"expires_at": string,"granted_by": string,"id"?: string,"lane": number,"owner_id": string,"page": string,"position_id": number,"position_type": string,"reason": string,"region_id"?: string | null,"starts_at": string,"state_id"?: number | null,"status"?: string,"strategy": Database["public"]['Enums']["ad_rotation_strategy"]
+                  }
+                  Update: {
+                    "ad_id"?: string,"ad_size"?: Database["public"]['Enums']["ad_size"],"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"category_id"?: string | null,"coverage"?: string,"covered_states"?: (number)[] | null,"created_at"?: string,"expired_at"?: string | null,"expires_at"?: string,"granted_by"?: string,"id"?: string,"lane"?: number,"owner_id"?: string,"page"?: string,"position_id"?: number,"position_type"?: string,"reason"?: string,"region_id"?: string | null,"starts_at"?: string,"state_id"?: number | null,"status"?: string,"strategy"?: Database["public"]['Enums']["ad_rotation_strategy"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "complimentary_ad_grants_ad_id_fkey"
+      columns: ["ad_id"]
+isOneToOne: false
+      referencedRelation: "advertisements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complimentary_ad_grants_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complimentary_ad_grants_position_id_fkey"
+      columns: ["position_id"]
+isOneToOne: false
+      referencedRelation: "ad_positions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complimentary_ad_grants_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regional_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complimentary_ad_grants_state_id_fkey"
       columns: ["state_id"]
 isOneToOne: false
       referencedRelation: "states"
@@ -859,15 +977,40 @@ isOneToOne: false
 "admin_end_customer_support":
 { Args: { "p_support_session_id": string }; Returns: undefined
                            },
+"admin_flag_customer_payment":
+{ Args: { "p_flag_type": string,"p_payment_attempt_id": string,"p_reason": string }; Returns: string
+                           },
 "admin_get_customer_account":
 { Args: { "p_customer_id": string }; Returns: {
               "account_status": string,"created_at": string,"customer_user_id": string,"deletion_state": string,"email": string,"full_name": string,"phone": string
+            }[]
+                           },
+"admin_get_customer_lifecycle_history":
+{ Args: { "p_customer_id": string }; Returns: {
+              "action": string,"created_at": string,"details": Json,"reason": string,"record_id": string,"record_kind": string,"released_at": string,"resource_id": string,"resource_type": string
+            }[]
+                           },
+"admin_get_customer_payment_reconciliation":
+{ Args: { "p_customer_id": string }; Returns: {
+              "amount_cents": number,"completed_at": string,"created_at": string,"currency": string,"flag_id": string,"flag_reason": string,"flag_type": string,"flagged_at": string,"operation": string,"payment_attempt_id": string,"payment_status": string,"resolution_note": string,"resolved_at": string
             }[]
                            },
 "admin_get_customer_support":
 { Args: { "p_support_session_id": string }; Returns: {
               "account_status": string,"admin_full_name": string,"admin_user_id": string,"can_manage": boolean,"customer_email": string,"customer_full_name": string,"customer_phone": string,"customer_user_id": string,"deletion_state": string,"expires_at": string,"reason": string,"support_session_id": string
             }[]
+                           },
+"admin_grant_complimentary_advertising":
+{ Args: { "p_ad_id": string,"p_expires_at": string,"p_position_id": number,"p_reason": string,"p_starts_at": string }; Returns: Json
+                           },
+"admin_reactivate_customer_account":
+{ Args: { "p_customer_user_id": string,"p_reason": string }; Returns: Json
+                           },
+"admin_reactivate_customer_content":
+{ Args: { "p_reason": string,"p_resource_id": string,"p_resource_type": string }; Returns: Json
+                           },
+"admin_resolve_customer_payment_flag":
+{ Args: { "p_flag_id": string,"p_resolution_note": string }; Returns: undefined
                            },
 "admin_save_customer_ad_draft":
 { Args: { "p_ad_id": string,"p_category_id": string,"p_content": string,"p_landing_url": string,"p_plan_id": string,"p_position_id": number,"p_region_id": string,"p_state_id": number,"p_support_session_id": string,"p_target_coverage": string,"p_title": string }; Returns: string
@@ -894,6 +1037,12 @@ isOneToOne: false
                            },
 "admin_start_customer_support":
 { Args: { "p_customer_id": string,"p_reason": string }; Returns: string
+                           },
+"admin_suspend_customer_account":
+{ Args: { "p_customer_user_id": string,"p_reason": string,"p_serious_violation"?: boolean }; Returns: Json
+                           },
+"admin_suspend_customer_content":
+{ Args: { "p_reason": string,"p_resource_id": string,"p_resource_type": string }; Returns: Json
                            },
 "attach_customer_ad_image":
 { Args: { "p_ad_id": string }; Returns: string
@@ -955,6 +1104,9 @@ isOneToOne: false
                            },
 "invited_customer_eligible":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"process_customer_lifecycle_expirations":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "publish_agreement":
 { Args: { "p_body": string,"p_kind": string,"p_version": string }; Returns: string

@@ -151,7 +151,12 @@ export type AdminDatabase = Omit<Database, "public"> & {
       "admin_end_customer_support" | "admin_save_customer_business" |
       "admin_save_customer_event" | "admin_save_customer_ad_draft" |
       "admin_attach_customer_business_logo" | "admin_attach_customer_event_image" |
-      "admin_attach_customer_ad_draft_image"> & {
+      "admin_attach_customer_ad_draft_image" |
+      "admin_suspend_customer_account" | "admin_reactivate_customer_account" |
+      "admin_suspend_customer_content" | "admin_reactivate_customer_content" |
+      "admin_grant_complimentary_advertising" | "admin_get_customer_payment_reconciliation" |
+      "admin_get_customer_lifecycle_history" | "admin_flag_customer_payment" |
+      "admin_resolve_customer_payment_flag"> & {
       review_customer_application: {
         Args: { p_application_id: string; p_decision: string; p_reason: string };
         Returns: undefined;
@@ -337,6 +342,76 @@ export type AdminDatabase = Omit<Database, "public"> & {
       admin_attach_customer_ad_draft_image: {
         Args: { p_support_session_id: string; p_ad_id: string };
         Returns: string;
+      };
+      admin_suspend_customer_account: {
+        Args: {
+          p_customer_user_id: string;
+          p_reason: string;
+          p_serious_violation?: boolean;
+        };
+        Returns: Json;
+      };
+      admin_reactivate_customer_account: {
+        Args: { p_customer_user_id: string; p_reason: string };
+        Returns: Json;
+      };
+      admin_suspend_customer_content: {
+        Args: { p_resource_type: string; p_resource_id: string; p_reason: string };
+        Returns: Json;
+      };
+      admin_reactivate_customer_content: {
+        Args: { p_resource_type: string; p_resource_id: string; p_reason: string };
+        Returns: Json;
+      };
+      admin_grant_complimentary_advertising: {
+        Args: {
+          p_ad_id: string;
+          p_position_id: number;
+          p_starts_at: string;
+          p_expires_at: string;
+          p_reason: string;
+        };
+        Returns: Json;
+      };
+      admin_get_customer_payment_reconciliation: {
+        Args: { p_customer_id: string };
+        Returns: {
+          payment_attempt_id: string;
+          operation: string;
+          payment_status: string;
+          amount_cents: number;
+          currency: string;
+          created_at: string;
+          completed_at: string | null;
+          flag_id: string | null;
+          flag_type: string | null;
+          flag_reason: string | null;
+          flagged_at: string | null;
+          resolved_at: string | null;
+          resolution_note: string | null;
+        }[];
+      };
+      admin_get_customer_lifecycle_history: {
+        Args: { p_customer_id: string };
+        Returns: {
+          record_kind: string;
+          record_id: string;
+          resource_type: string;
+          resource_id: string | null;
+          action: string;
+          reason: string | null;
+          created_at: string;
+          released_at: string | null;
+          details: Json;
+        }[];
+      };
+      admin_flag_customer_payment: {
+        Args: { p_payment_attempt_id: string; p_flag_type: string; p_reason: string };
+        Returns: string;
+      };
+      admin_resolve_customer_payment_flag: {
+        Args: { p_flag_id: string; p_resolution_note: string };
+        Returns: undefined;
       };
     };
   };
