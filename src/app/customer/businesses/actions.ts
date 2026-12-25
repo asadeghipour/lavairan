@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { validateBusinessLogo } from "@/lib/business-logo-validation";
+import { validatePngJpegImage } from "@/lib/image-validation";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
 import type { CustomerDatabase } from "@/lib/supabase/customer-database";
@@ -87,7 +87,7 @@ export async function saveCustomerBusiness(
     return { success: false, message: "Choose a PNG or JPEG logo file." };
   }
   const logo = logoEntry instanceof File && logoEntry.size > 0
-    ? await validateBusinessLogo(logoEntry)
+    ? await validatePngJpegImage(logoEntry)
     : null;
   if (logoEntry instanceof File && logoEntry.size > 0 && !logo) {
     return { success: false, message: "Logo must be a valid PNG or JPEG, no larger than 700 KB, with image dimensions up to 4096 pixels." };

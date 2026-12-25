@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateSync } from "node:zlib";
-import { validateBusinessLogo } from "../src/lib/business-logo-validation.ts";
+import { validatePngJpegImage } from "../src/lib/image-validation.ts";
 
 function crc32(bytes) {
   let crc = 0xffffffff;
@@ -45,17 +45,17 @@ function jpeg({ includeScan = true } = {}) {
 }
 
 test("accepts well-formed PNG and JPEG logos", async () => {
-  assert.equal((await validateBusinessLogo(new File([png()], "logo.png", { type: "image/png" })))?.contentType, "image/png");
-  assert.equal((await validateBusinessLogo(new File([jpeg()], "logo.jpg", { type: "image/jpeg" })))?.contentType, "image/jpeg");
+  assert.equal((await validatePngJpegImage(new File([png()], "logo.png", { type: "image/png" })))?.contentType, "image/png");
+  assert.equal((await validatePngJpegImage(new File([jpeg()], "logo.jpg", { type: "image/jpeg" })))?.contentType, "image/jpeg");
 });
 
 test("rejects malformed, mislabeled, oversized, and dimension-bomb images", async () => {
-  assert.equal(await validateBusinessLogo(new File([Buffer.from("not png")], "fake.png", { type: "image/png" })), null);
-  assert.equal(await validateBusinessLogo(new File([png()], "mislabeled.jpg", { type: "image/jpeg" })), null);
-  assert.equal(await validateBusinessLogo(new File([png(4097, 1)], "wide.png", { type: "image/png" })), null);
-  assert.equal(await validateBusinessLogo(new File([Buffer.alloc(716_801)], "large.png", { type: "image/png" })), null);
+  assert.equal(await validatePngJpegImage(new File([Buffer.from("not png")], "fake.png", { type: "image/png" })), null);
+  assert.equal(await validatePngJpegImage(new File([png()], "mislabeled.jpg", { type: "image/jpeg" })), null);
+  assert.equal(await validatePngJpegImage(new File([png(4097, 1)], "wide.png", { type: "image/png" })), null);
+  assert.equal(await validatePngJpegImage(new File([Buffer.alloc(716_801)], "large.png", { type: "image/png" })), null);
 });
 
 test("rejects a JPEG frame without an image scan", async () => {
-  assert.equal(await validateBusinessLogo(new File([jpeg({ includeScan: false })], "empty.jpg", { type: "image/jpeg" })), null);
+  assert.equal(await validatePngJpegImage(new File([jpeg({ includeScan: false })], "empty.jpg", { type: "image/jpeg" })), null);
 });

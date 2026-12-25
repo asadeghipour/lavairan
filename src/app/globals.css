@@ -158,6 +158,12 @@ a:focus-visible, select:focus-visible { outline: 3px solid #d6a957; outline-offs
 .application-form .review-confirm { display: flex; align-items: flex-start; gap: 8px; }
 .application-form .review-confirm input { width: auto; margin: 2px 0 0; }
 .application-form .review-confirm span { font-size: 13px; color: var(--ink); }
+.customer-events-page > .application-card { margin-top: 16px; }
+.customer-event-card > .review-header h2 { margin: 0; font: 700 18px/1.3 Georgia, serif; }
+.event-schedule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.application-form .event-sold-out { display: flex; align-items: center; gap: 8px; }
+.application-form .event-sold-out input { width: auto; }
+.event-publishing-note { margin: 0; color: var(--muted); font-size: 13px; }
 
 .site-footer { color: #d7e4e3; background: #112e3c; }
 .footer-inner { width: calc(100% - 48px); margin: auto; padding: 12px 0 6px; }

@@ -2,7 +2,7 @@ const MAX_FILE_BYTES = 716_800;
 const MAX_IMAGE_DIMENSION = 4096;
 const MAX_IMAGE_PIXELS = 12_000_000;
 
-export type ValidatedLogo = {
+export type ValidatedImage = {
   bytes: Uint8Array;
   contentType: "image/png" | "image/jpeg";
 };
@@ -91,7 +91,7 @@ function isValidJpeg(bytes: Uint8Array) {
   return sawDimensions && sawScan;
 }
 
-export async function validateBusinessLogo(file: File): Promise<ValidatedLogo | null> {
+export async function validatePngJpegImage(file: File): Promise<ValidatedImage | null> {
   if (file.size === 0 || file.size > MAX_FILE_BYTES) return null;
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (file.type === "image/png" && isValidPng(bytes)) return { bytes, contentType: "image/png" };

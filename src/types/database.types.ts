@@ -810,6 +810,9 @@ isOneToOne: false
 "save_customer_business":
 { Args: { "p_business_id": string,"p_category_ids": (string)[],"p_city_id": string,"p_description": string,"p_email": string,"p_name": string,"p_phone": string,"p_publish": boolean,"p_state_id": number,"p_street_address": string,"p_website_url": string,"p_zip_code": string }; Returns: string
                            },
+"save_customer_event":
+{ Args: { "p_city_id": string,"p_description": string,"p_end_date": string,"p_end_time": string,"p_event_id": string,"p_event_timezone": string,"p_publish": boolean,"p_sold_out": boolean,"p_start_date": string,"p_start_time": string,"p_state_id": number,"p_street_address": string,"p_ticket_url": string,"p_title": string,"p_venue_name": string,"p_zip_code": string }; Returns: string
+                           },
 "set_ad_auto_renewal":
 { Args: { "p_amount_cents"?: number,"p_consent_version"?: string,"p_enabled": boolean,"p_subscription_id": string }; Returns: undefined
                            },

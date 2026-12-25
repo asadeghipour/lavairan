@@ -63,7 +63,10 @@ async function CustomerContent() {
         {ads.data?.length ? <ul>{ads.data.map((item) => <li key={item.id}>{item.title} — {item.content_status}</li>)}</ul> : <p>No advertisements found.</p>}
       </section>
       <section className="application-card">
-        <h2>My Events</h2>
+        <div className="section-heading">
+          <h2>My Events</h2>
+          <a className="text-link" href="/customer/events">Manage events →</a>
+        </div>
         {events.data?.length ? <ul>{events.data.map((item) => <li key={item.id}>{item.title} — {item.content_status} ({item.start_date})</li>)}</ul> : <p>No events found.</p>}
       </section>
       <section className="application-card">
