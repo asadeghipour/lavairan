@@ -5,7 +5,13 @@ import { useFormStatus } from "react-dom";
 import type { Database } from "@/types/database.types";
 import { advertisementImageUrl } from "@/lib/advertisement-image-url";
 import { customerAdOptionLabel, type CustomerAdOption } from "@/lib/customer-advertising";
-import { saveCustomerAd, setCustomerAdStatus, type AdSaveState } from "@/app/customer/advertisements/actions";
+import {
+  cancelCustomerAdSubscriptionImmediately,
+  saveCustomerAd,
+  setCustomerAdStatus,
+  stopCustomerAdAutoRenewal,
+  type AdSaveState,
+} from "@/app/customer/advertisements/actions";
 import { CustomerAdCheckout } from "@/components/customer-ad-checkout";
 import type { PaymentCurrency } from "@/lib/payments/contracts";
 
@@ -13,6 +19,11 @@ type Advertisement = Database["public"]["Tables"]["advertisements"]["Row"];
 type Reservation = Pick<Database["public"]["Tables"]["ad_reservations"]["Row"],
   "id" | "plan_id" | "page" | "position_type" | "strategy" | "ad_size" | "coverage" |
   "status" | "hold_expires_at" | "starts_at" | "expires_at" | "created_at">;
+type ComplimentaryGrant = Pick<Database["public"]["Tables"]["complimentary_ad_grants"]["Row"],
+  "id" | "position_id" | "page" | "position_type" | "strategy" | "ad_size" |
+  "coverage" | "starts_at" | "expires_at" | "status">;
+type Subscription = Pick<Database["public"]["Tables"]["ad_subscriptions"]["Row"],
+  "id" | "state" | "cadence" | "auto_renew" | "paid_through">;
 type Region = { id: string; name: string };
 type State = { id: number; name: string };
 type Category = { id: string; name: string };
@@ -29,6 +40,7 @@ function formOptionId(option: CustomerAdOption) {
 function findInitialOption(
   ad: Advertisement | undefined,
   reservation: Reservation | null,
+  complimentaryGrant: ComplimentaryGrant | null,
   options: CustomerAdOption[],
 ) {
   if (reservation) {
@@ -37,6 +49,13 @@ function findInitialOption(
       option.strategy === reservation.strategy && option.adSize === reservation.ad_size &&
       option.targetCoverage === reservation.coverage);
     if (fromReservation) return formOptionId(fromReservation);
+  }
+  if (complimentaryGrant) {
+    const fromGrant = options.find((option) => option.positionId === complimentaryGrant.position_id &&
+      option.page === complimentaryGrant.page && option.positionType === complimentaryGrant.position_type &&
+      option.strategy === complimentaryGrant.strategy && option.adSize === complimentaryGrant.ad_size &&
+      option.targetCoverage === complimentaryGrant.coverage);
+    if (fromGrant) return formOptionId(fromGrant);
   }
   if (ad) {
     const coverage = ad.is_nationwide ? "nationwide"
@@ -59,10 +78,14 @@ function formatPrice(cents: number, currency: PaymentCurrency | null) {
 function SubmitButtons({
   isEditing,
   canReserve,
+  canConvert,
+  hasComplimentaryGrant,
   supportMode,
 }: {
   isEditing: boolean;
   canReserve: boolean;
+  canConvert: boolean;
+  hasComplimentaryGrant: boolean;
   supportMode: boolean;
 }) {
   const { pending } = useFormStatus();
@@ -80,6 +103,11 @@ function SubmitButtons({
       <button className="customer-ad-reserve" name="intent" value="reserve" disabled={pending || !canReserve}>
         {pending ? "Saving…" : "Save and hold placement"}
       </button>
+      {hasComplimentaryGrant && (
+        <button className="customer-ad-reserve" name="intent" value="convert" disabled={pending || !canConvert}>
+          {pending ? "Preparing conversion…" : "Convert complimentary placement to paid"}
+        </button>
+      )}
         </>
       )}
     </div>
@@ -122,6 +150,8 @@ export function CustomerAdvertisementForm({
   categories,
   imageRequirements,
   reservation,
+  complimentaryGrant = null,
+  subscriptions = [],
   canPause = false,
   canResume = false,
   paymentConfigured,
@@ -136,6 +166,8 @@ export function CustomerAdvertisementForm({
   categories: Category[];
   imageRequirements: ImageRequirement[];
   reservation?: Reservation | null;
+  complimentaryGrant?: ComplimentaryGrant | null;
+  subscriptions?: Subscription[];
   canPause?: boolean;
   canResume?: boolean;
   paymentConfigured: boolean;
@@ -147,7 +179,8 @@ export function CustomerAdvertisementForm({
     success: false,
     message: "",
   });
-  const [optionId, setOptionId] = useState(() => findInitialOption(ad, reservation ?? null, options));
+  const [optionId, setOptionId] = useState(() =>
+    findInitialOption(ad, reservation ?? null, complimentaryGrant, options));
   const selectedOption = options.find((option) => formOptionId(option) === optionId) ?? null;
   const [cadence, setCadence] = useState<"monthly" | "annual">("monthly");
   const [regionId, setRegionId] = useState(ad?.region_id ?? "");
@@ -165,6 +198,13 @@ export function CustomerAdvertisementForm({
   const suspended = ad?.content_status === "suspended";
   const supportReadOnly = supportMode && Boolean(ad && ad.content_status !== "draft");
   const canReserve = !supportMode && Boolean(selectedOption) && paymentConfigured;
+  const canConvert = !supportMode && Boolean(complimentaryGrant && selectedOption &&
+    selectedOption.positionId === complimentaryGrant.position_id &&
+    selectedOption.page === complimentaryGrant.page &&
+    selectedOption.positionType === complimentaryGrant.position_type &&
+    selectedOption.strategy === complimentaryGrant.strategy &&
+    selectedOption.adSize === complimentaryGrant.ad_size &&
+    selectedOption.targetCoverage === complimentaryGrant.coverage) && paymentConfigured;
   const previewPage = selectedOption?.page ?? reservation?.page ?? ad?.placement_type ?? null;
   const previewPosition = selectedOption?.positionType ?? reservation?.position_type ?? null;
   const previewStrategy = selectedOption?.strategy ?? reservation?.strategy ?? ad?.rotation_strategy ?? null;
@@ -191,6 +231,7 @@ export function CustomerAdvertisementForm({
     <>
       <form className="application-form customer-ad-form" action={action}>
         {ad && <input type="hidden" name="adId" value={ad.id} />}
+        {complimentaryGrant && <input type="hidden" name="grantId" value={complimentaryGrant.id} />}
         <fieldset disabled={suspended || supportReadOnly}>
           <label>
             Advertisement title
@@ -342,12 +383,53 @@ export function CustomerAdvertisementForm({
             </p>
           )}
           {supportReadOnly && <p role="status">Only an unpublished, unpaid, unreserved draft can be edited in support mode.</p>}
-          <SubmitButtons isEditing={Boolean(ad)} canReserve={canReserve} supportMode={supportMode} />
+          {complimentaryGrant && !supportMode && (
+            <p className="customer-ad-reservation-note">
+              Complimentary advertising remains active until payment is verified. A successful conversion permanently ends this grant; it is never restored automatically.
+            </p>
+          )}
+          <SubmitButtons isEditing={Boolean(ad)} canReserve={canReserve}
+            canConvert={canConvert} hasComplimentaryGrant={Boolean(complimentaryGrant)}
+            supportMode={supportMode} />
         </fieldset>
       </form>
 
       {!supportMode && state.purchaseId && <CustomerAdCheckout key={state.purchaseId}
         purchaseId={state.purchaseId} paymentConfigured={paymentConfigured} />}
+
+      {!supportMode && ad && !suspended && subscriptions.length > 0 && (
+        <section className="customer-ad-subscriptions" aria-label="Advertisement subscription controls">
+          <h3>Subscription and renewal controls</h3>
+          {subscriptions.map((subscription) => (
+            <div className="application-card" key={subscription.id}>
+              <p>{subscription.cadence} subscription — {subscription.state}</p>
+              <p>Automatic renewal: {subscription.auto_renew ? "on" : "off"}</p>
+              {subscription.paid_through && (
+                <p>Paid through {new Intl.DateTimeFormat("en-US", {
+                  dateStyle: "medium",
+                  timeZone: "UTC",
+                  timeZoneName: "short",
+                }).format(new Date(subscription.paid_through))}</p>
+              )}
+              {subscription.auto_renew && (
+                <form action={stopCustomerAdAutoRenewal}>
+                  <input type="hidden" name="subscriptionId" value={subscription.id} />
+                  <button>Stop automatic renewal</button>
+                  <p>Your current verified paid period remains active through its recorded expiration.</p>
+                </form>
+              )}
+              <form action={cancelCustomerAdSubscriptionImmediately}>
+                <input type="hidden" name="subscriptionId" value={subscription.id} />
+                <label>
+                  <input type="checkbox" name="confirmImmediate" value="yes" required />
+                  I understand this ends paid advertising immediately, releases eligible reservations, and does not issue a refund.
+                </label>
+                <button>Cancel subscription immediately</button>
+              </form>
+            </div>
+          ))}
+        </section>
+      )}
 
       {!supportMode && ad && !suspended && (canPause || canResume) && (
         <div className="customer-ad-status-actions">

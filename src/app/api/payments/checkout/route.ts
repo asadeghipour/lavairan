@@ -94,9 +94,20 @@ export async function POST(request: Request) {
     .eq("purchase_id", purchase.id).maybeSingle();
   if (existingError) return Response.json({ error: "Unable to verify payment status." }, { status: 503 });
   if (existing) {
-    if (existing.status === "pending" && existing.session_expires_at &&
-        new Date(existing.session_expires_at).getTime() > Date.now()) {
-      return checkoutResponse(existing, 200);
+    if (existing.status === "pending") {
+      if (existing.session_expires_at &&
+          new Date(existing.session_expires_at).getTime() > Date.now()) {
+        return checkoutResponse(existing, 200);
+      }
+      const { error } = await service.from("ad_payment_attempts").update({
+        status: "uncertain",
+        failure_code: "checkout_session_expired_unconfirmed",
+        updated_at: new Date().toISOString(),
+      }).eq("id", existing.id).eq("status", "pending");
+      if (error) return Response.json({ error: "Unable to flag the expired payment for reconciliation." }, { status: 503 });
+      return Response.json({
+        error: "The checkout session expired before its result could be confirmed. Do not retry; the payment needs reconciliation.",
+      }, { status: 409 });
     }
     if (existing.status === "initializing") {
       if (Date.now() - new Date(existing.updated_at).getTime() > 45000 && !existing.checkout_token) {

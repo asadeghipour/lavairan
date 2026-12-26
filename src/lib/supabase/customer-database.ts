@@ -19,7 +19,8 @@ export type CustomerDatabase = Omit<Database, "public"> & {
     Functions: Omit<Database["public"]["Functions"],
       "customer_session_ready" | "save_customer_business" | "save_customer_event" |
       "save_customer_ad" | "set_customer_ad_status" | "attach_customer_ad_image" |
-      "get_customer_ad_annual_price" | "get_customer_payment_history"> & {
+      "get_customer_ad_annual_price" | "get_customer_payment_history" |
+      "start_complimentary_ad_conversion"> & {
       customer_session_ready: { Args: Record<PropertyKey, never>; Returns: boolean };
       save_customer_business: {
         Args: {
@@ -108,6 +109,14 @@ export type CustomerDatabase = Omit<Database, "public"> & {
           created_at: string;
           completed_at: string | null;
         }[];
+      };
+      start_complimentary_ad_conversion: {
+        Args: {
+          p_grant_id: string;
+          p_plan_id: string;
+          p_cadence: string;
+        };
+        Returns: string;
       };
     };
   };

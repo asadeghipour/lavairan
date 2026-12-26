@@ -133,6 +133,20 @@ export async function POST(request: Request) {
       continue;
     }
 
+    const { data: chargeAuthorized, error: authorizationError } = await service.rpc(
+      "claim_ad_renewal_charge",
+      { p_attempt_id: attemptId },
+    );
+    if (authorizationError) {
+      console.error("Unable to authorize the renewal immediately before charging:", authorizationError.code);
+      deferred++;
+      continue;
+    }
+    if (chargeAuthorized !== true) {
+      stopped++;
+      continue;
+    }
+
     try {
       const transaction = await configuration.provider.chargeSavedCard({
         amountCents: chargeData.amount_cents,

@@ -95,16 +95,20 @@ export async function saveCustomerAd(
   const rawCategoryId = form.get("categoryId");
   const categoryId = typeof rawCategoryId === "string" && rawCategoryId ? rawCategoryId : null;
   const intent = form.get("intent");
+  const rawGrantId = form.get("grantId");
+  const grantId = typeof rawGrantId === "string" && rawGrantId ? rawGrantId : null;
   const imageEntry = form.get("adImage");
 
   if ((adId !== null && !uuidPattern.test(adId)) ||
+      (grantId !== null && !uuidPattern.test(grantId)) ||
       !title || content === null || !landingUrl ||
       (regionId !== null && !uuidPattern.test(regionId)) ||
       (categoryId !== null && !uuidPattern.test(categoryId)) ||
       (stateNumber !== null && stateId === null) ||
       (optionRaw && !option) ||
       (!adId && !option) ||
-      (intent !== "save" && intent !== "reserve")) {
+      (intent !== "save" && intent !== "reserve" && intent !== "convert") ||
+      (intent === "convert" && (!adId || !grantId || !option))) {
     return { success: false, message: "Check the advertisement details and select a configured placement to reserve it." };
   }
   let normalizedLandingUrl = "";
@@ -160,16 +164,16 @@ export async function saveCustomerAd(
   if (imageEntry instanceof File && imageEntry.size > 0 && !image) {
     return { success: false, message: "Upload a valid PNG or JPEG under 700 KB with the exact configured pixel dimensions." };
   }
-  if (intent === "reserve" && !option) {
+  if ((intent === "reserve" || intent === "convert") && !option) {
     return { success: false, message: "Choose a currently configured placement before requesting a hold." };
   }
-  if (intent === "reserve" && !isPaymentConfigured()) {
+  if ((intent === "reserve" || intent === "convert") && !isPaymentConfigured()) {
     return { success: false, message: "Secure payment checkout is not configured. Save a draft and try again later." };
   }
 
   let reservationPlan: { billing_model: string; position_type: string } | null = null;
   let cadence: string | null = null;
-  if (intent === "reserve" && option) {
+  if ((intent === "reserve" || intent === "convert") && option) {
     const [plan, position] = await Promise.all([
       supabase.from("pricing_plans").select("billing_model").eq("id", option.planId).maybeSingle(),
       supabase.from("ad_positions").select("position_type").eq("id", option.positionId).maybeSingle(),
@@ -193,12 +197,12 @@ export async function saveCustomerAd(
     p_title: title,
     p_content: optional(content),
     p_landing_url: normalizedLandingUrl,
-    p_position_id: option?.positionId ?? null,
-    p_plan_id: option?.planId ?? null,
-    p_target_coverage: option?.coverage ?? null,
-    p_region_id: option ? regionId : null,
-    p_state_id: option ? stateId : null,
-    p_category_id: option ? categoryId : null,
+    p_position_id: intent === "convert" ? null : option?.positionId ?? null,
+    p_plan_id: intent === "convert" ? null : option?.planId ?? null,
+    p_target_coverage: intent === "convert" ? null : option?.coverage ?? null,
+    p_region_id: intent === "convert" || !option ? null : regionId,
+    p_state_id: intent === "convert" || !option ? null : stateId,
+    p_category_id: intent === "convert" || !option ? null : categoryId,
   });
   if (saveError || !savedId) {
     return { success: false, message: databaseMessage(saveError?.code) };
@@ -236,10 +240,36 @@ export async function saveCustomerAd(
     }
   }
 
-  if (intent === "reserve" && reservationPlan && option) {
+  if ((intent === "reserve" || intent === "convert") && reservationPlan && option) {
     if (imageFailed) {
       revalidateAdvertisingPages();
       return { success: true, adId: savedId, message };
+    }
+    if (intent === "convert") {
+      if (!grantId) {
+        revalidateAdvertisingPages();
+        return { success: true, adId: savedId, message: "Complimentary placement unavailable for conversion." };
+      }
+      const { data: purchaseId, error } = await supabase.rpc("start_complimentary_ad_conversion", {
+        p_grant_id: grantId,
+        p_plan_id: option.planId,
+        p_cadence: reservationPlan.billing_model === "calendar_month" ? cadence! : "fixed",
+      });
+      if (error || !purchaseId) {
+        revalidateAdvertisingPages();
+        return {
+          success: true,
+          adId: savedId,
+          message: `${message} Paid conversion was not started: ${databaseMessage(error?.code)} Check payment history if you already submitted checkout.`,
+        };
+      }
+      revalidateAdvertisingPages();
+      return {
+        success: true,
+        adId: savedId,
+        purchaseId,
+        message: "Complimentary advertising remains active until verified payment. Review the price and checkout terms to convert it.",
+      };
     }
     let holdError: { code?: string } | null = null;
     let purchaseId: string | null = null;
@@ -327,5 +357,43 @@ export async function setCustomerAdStatus(form: FormData) {
     p_status: status,
   });
   if (error) throw new Error(databaseMessage(error.code), { cause: error });
+  revalidateAdvertisingPages();
+}
+
+async function requireCustomerAccess() {
+  const supabase = await createClient<CustomerDatabase>();
+  const { data: user, error: userError } = await supabase.auth.getUser();
+  if (userError || !user.user) throw new Error("Sign in with an active customer account to continue.");
+  const { data: ready, error: readyError } = await supabase.rpc("customer_session_ready");
+  if (readyError) throw new Error("Unable to verify customer access.", { cause: readyError });
+  if (!ready) throw new Error("An active customer session with required MFA is needed.");
+  return supabase;
+}
+
+export async function stopCustomerAdAutoRenewal(form: FormData) {
+  const subscriptionId = form.get("subscriptionId");
+  if (typeof subscriptionId !== "string" || !uuidPattern.test(subscriptionId)) {
+    throw new Error("Invalid advertisement subscription.");
+  }
+  const supabase = await requireCustomerAccess();
+  const { error } = await supabase.rpc("set_ad_auto_renewal", {
+    p_subscription_id: subscriptionId,
+    p_enabled: false,
+  });
+  if (error) throw new Error("Unable to stop automatic advertisement renewal.", { cause: error });
+  revalidateAdvertisingPages();
+}
+
+export async function cancelCustomerAdSubscriptionImmediately(form: FormData) {
+  const subscriptionId = form.get("subscriptionId");
+  if (typeof subscriptionId !== "string" || !uuidPattern.test(subscriptionId) ||
+      form.get("confirmImmediate") !== "yes") {
+    throw new Error("Confirm immediate cancellation before continuing.");
+  }
+  const supabase = await requireCustomerAccess();
+  const { error } = await supabase.rpc("cancel_calendar_ad_subscription_immediately", {
+    p_subscription_id: subscriptionId,
+  });
+  if (error) throw new Error("Unable to cancel the advertisement subscription immediately.", { cause: error });
   revalidateAdvertisingPages();
 }

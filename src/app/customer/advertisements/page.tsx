@@ -26,7 +26,7 @@ async function AdvertisementsContent() {
   if (!ready) redirect("/customer/login");
 
   const [
-    advertisements, purchases, reservations, positions, dimensions, plans, prices,
+    advertisements, purchases, reservations, subscriptions, complimentaryGrants, positions, dimensions, plans, prices,
     productTypes, imageRequirementsResult, locations, categories,
   ] =
     await Promise.all([
@@ -38,6 +38,14 @@ async function AdvertisementsContent() {
       supabase.from("ad_reservations")
         .select("id, purchase_id, ad_id, plan_id, page, position_type, strategy, ad_size, coverage, status, hold_expires_at, starts_at, expires_at, created_at")
         .eq("owner_id", user.user.id).order("created_at", { ascending: false }).limit(500),
+      supabase.from("ad_subscriptions")
+        .select("id, ad_id, state, cadence, auto_renew, paid_through")
+        .eq("owner_id", user.user.id).order("created_at", { ascending: false }).limit(100),
+      supabase.from("complimentary_ad_grants")
+        .select("id, ad_id, position_id, page, position_type, strategy, ad_size, coverage, starts_at, expires_at, status")
+        .eq("owner_id", user.user.id).eq("status", "active")
+        .lte("starts_at", new Date().toISOString()).gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: false }).limit(100),
       supabase.from("ad_positions")
         .select("id, page, position_type, position_number, coverage, strategy, ad_size, enabled"),
       supabase.from("ad_pricing_dimensions")
@@ -55,6 +63,8 @@ async function AdvertisementsContent() {
   const adRows = queryData(advertisements, "Unable to load your advertisements.");
   const purchaseRows = queryData(purchases, "Unable to load your advertisement purchases.");
   const reservationRows = queryData(reservations, "Unable to load your advertisement reservations.");
+  const subscriptionRows = queryData(subscriptions, "Unable to load your advertisement subscriptions.");
+  const complimentaryGrantRows = queryData(complimentaryGrants, "Unable to load complimentary advertisement placements.");
   const positionRows = queryData(positions, "Unable to load enabled advertisement positions.");
   const dimensionRows = queryData(dimensions, "Unable to load advertisement pricing dimensions.");
   const planRows = queryData(plans, "Unable to load advertisement pricing plans.");
@@ -108,6 +118,18 @@ async function AdvertisementsContent() {
     reservationByAd.set(adId, items.find((item) =>
       item.status === "held" && new Date(item.hold_expires_at).getTime() > now.getTime()) ?? items[0]);
   }
+  const grantsByAd = new Map<string, typeof complimentaryGrantRows>();
+  for (const grant of complimentaryGrantRows) {
+    const items = grantsByAd.get(grant.ad_id) ?? [];
+    items.push(grant);
+    grantsByAd.set(grant.ad_id, items);
+  }
+  const subscriptionsByAd = new Map<string, typeof subscriptionRows>();
+  for (const subscription of subscriptionRows) {
+    const items = subscriptionsByAd.get(subscription.ad_id) ?? [];
+    items.push(subscription);
+    subscriptionsByAd.set(subscription.ad_id, items);
+  }
 
   function hasCurrentPaidPlacement(adId: string) {
     return (purchasesByAd.get(adId) ?? []).some((purchase) => {
@@ -149,28 +171,34 @@ async function AdvertisementsContent() {
       {adRows.map((ad) => {
         const adPurchases = purchasesByAd.get(ad.id) ?? [];
         const currentPaid = hasCurrentPaidPlacement(ad.id);
+        const activeGrant = (grantsByAd.get(ad.id) ?? []).find((grant) =>
+          grant.status === "active" && new Date(grant.starts_at).getTime() <= now.getTime() &&
+          new Date(grant.expires_at).getTime() > now.getTime()) ?? null;
+        const currentEntitlement = currentPaid || activeGrant !== null;
         const hasCurrentHold = (reservationsByAd.get(ad.id) ?? []).some((item) =>
           item.status === "held" && new Date(item.hold_expires_at).getTime() > now.getTime());
         const status = ad.content_status === "suspended"
           ? "Suspended by administrator"
-          : currentPaid && ad.content_status === "draft"
-            ? "Paused — paid reservation retained"
+          : currentEntitlement && ad.content_status === "draft"
+            ? "Paused — paid or complimentary placement retained"
             : currentPaid
               ? "Published with active verified payment"
+              : activeGrant
+                ? "Published with active complimentary placement"
               : hasCurrentHold
                 ? "Unpaid temporary hold — not published"
                 : ad.content_status === "published"
                   ? "Not currently eligible for public display"
                   : "Draft — no active verified payment";
-        const canPause = currentPaid && ad.content_status === "published";
-        const canResume = currentPaid && ad.content_status === "draft";
+        const canPause = currentEntitlement && ad.content_status === "published";
+        const canResume = currentEntitlement && ad.content_status === "draft";
         const lastReservation = reservationByAd.get(ad.id) ?? null;
         const paidCount = adPurchases.filter((purchase) => purchase.payment_verified).length;
         return (
           <section className="application-card customer-ad-card" key={ad.id}>
             <div className="review-header">
               <h2>{ad.title}</h2>
-              {ad.content_status === "published" && currentPaid &&
+              {ad.content_status === "published" && currentEntitlement &&
                 <span className="customer-ad-status-live">Published</span>}
             </div>
             <p>Status: {status}</p>
@@ -180,6 +208,9 @@ async function AdvertisementsContent() {
             <CustomerAdvertisementForm ad={ad} options={options} regions={locations.regions}
               states={locations.states} categories={categories} imageRequirements={imageRequirements}
               reservation={lastReservation}
+              complimentaryGrant={activeGrant}
+              subscriptions={(subscriptionsByAd.get(ad.id) ?? []).filter((item) =>
+                item.state === "pending" || item.state === "active")}
               canPause={canPause} canResume={canResume} paymentConfigured={paymentConfigured}
               displayCurrency={displayCurrency} />
           </section>

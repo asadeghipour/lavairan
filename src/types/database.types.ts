@@ -167,14 +167,14 @@ isOneToOne: true
                   ]
                 },"ad_purchases": {
                   Row: {
-                    "ad_id": string,"created_at": string,"expires_at": string | null,"id": string,"inventory_managed": boolean,"is_active": boolean,"owner_id": string,"payment_intent_id": string | null,"payment_verified": boolean,"payment_verified_at": string | null,"payment_verified_idempotency_key": string | null,"plan_id": string,"price_cents_paid": number,"quantity": number,"starts_at": string
+                    "ad_id": string,"created_at": string,"expires_at": string | null,"id": string,"inventory_managed": boolean,"is_active": boolean,"owner_id": string,"payment_intent_id": string | null,"payment_verified": boolean,"payment_verified_at": string | null,"payment_verified_idempotency_key": string | null,"plan_id": string,"price_cents_paid": number,"quantity": number,"source_complimentary_grant_id": string | null,"starts_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ad_id": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"inventory_managed"?: boolean,"is_active"?: boolean,"owner_id": string,"payment_intent_id"?: string | null,"payment_verified"?: boolean,"payment_verified_at"?: string | null,"payment_verified_idempotency_key"?: string | null,"plan_id": string,"price_cents_paid": number,"quantity"?: number,"starts_at"?: string
+                    "ad_id": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"inventory_managed"?: boolean,"is_active"?: boolean,"owner_id": string,"payment_intent_id"?: string | null,"payment_verified"?: boolean,"payment_verified_at"?: string | null,"payment_verified_idempotency_key"?: string | null,"plan_id": string,"price_cents_paid": number,"quantity"?: number,"source_complimentary_grant_id"?: string | null,"starts_at"?: string
                   }
                   Update: {
-                    "ad_id"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"inventory_managed"?: boolean,"is_active"?: boolean,"owner_id"?: string,"payment_intent_id"?: string | null,"payment_verified"?: boolean,"payment_verified_at"?: string | null,"payment_verified_idempotency_key"?: string | null,"plan_id"?: string,"price_cents_paid"?: number,"quantity"?: number,"starts_at"?: string
+                    "ad_id"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"inventory_managed"?: boolean,"is_active"?: boolean,"owner_id"?: string,"payment_intent_id"?: string | null,"payment_verified"?: boolean,"payment_verified_at"?: string | null,"payment_verified_idempotency_key"?: string | null,"plan_id"?: string,"price_cents_paid"?: number,"quantity"?: number,"source_complimentary_grant_id"?: string | null,"starts_at"?: string
                   }
                   Relationships: [
                     {
@@ -188,6 +188,12 @@ isOneToOne: false
       columns: ["plan_id"]
 isOneToOne: false
       referencedRelation: "pricing_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_purchases_source_complimentary_grant_id_fkey"
+      columns: ["source_complimentary_grant_id"]
+isOneToOne: false
+      referencedRelation: "complimentary_ad_grants"
       referencedColumns: ["id"]
     }
                   ]
@@ -1053,6 +1059,12 @@ isOneToOne: false
 "cancel_calendar_ad_subscription":
 { Args: { "p_subscription_id": string }; Returns: undefined
                            },
+"cancel_calendar_ad_subscription_immediately":
+{ Args: { "p_subscription_id": string }; Returns: Json
+                           },
+"claim_ad_renewal_charge":
+{ Args: { "p_attempt_id": string }; Returns: boolean
+                           },
 "confirm_account_deletion":
 { Args: { "p_user_id": string }; Returns: Json
                            },
@@ -1069,6 +1081,9 @@ isOneToOne: false
                            },
 "finalize_ad_payment":
 { Args: { "p_amount_cents": number,"p_attempt_id": string,"p_card_brand": string,"p_card_last_four": string,"p_card_token": string,"p_currency": string,"p_customer_code": string,"p_invoice_number": string,"p_transaction_id": string,"p_transaction_status": string,"p_transaction_type": string }; Returns: Json
+                           },
+"flag_stale_ad_payment_attempts":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "get_active_subscription_for_ad":
 { Args: { "p_ad_id": string }; Returns: {
@@ -1146,6 +1161,9 @@ isOneToOne: false
                            },
 "start_calendar_ad_subscription":
 { Args: { "p_ad_id": string,"p_cadence": string,"p_plan_id": string,"p_position_type": string }; Returns: string
+                           },
+"start_complimentary_ad_conversion":
+{ Args: { "p_cadence": string,"p_grant_id": string,"p_plan_id": string }; Returns: string
                            },
 "start_customer_invitation":
 { Args: { "p_application_id": string }; Returns: Json
